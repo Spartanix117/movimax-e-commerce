@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BoltIcon } from '@/components/icons'
 
 const LINKS = [
   { href: '/admin/productos', label: 'Productos' },
@@ -13,15 +12,11 @@ export function AdminNav() {
   const pathname = usePathname()
 
   return (
-    <header className="border-b border-white/10 bg-brand">
+    <header className="border-b border-zinc-800 bg-zinc-900">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-3.5 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <BoltIcon className="h-5 w-4 shrink-0" />
-          <span className="font-display text-lg font-extrabold italic">
-            <span className="text-gold">Movi</span>
-            <span className="text-white">Max</span>
-          </span>
-          <span className="rounded-full border border-white/20 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[#D9CFEE]">
+          <span className="text-lg font-extrabold text-white">Movimax</span>
+          <span className="rounded-full border border-zinc-600 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
             Admin
           </span>
         </Link>
@@ -32,7 +27,7 @@ export function AdminNav() {
               key={link.href}
               href={link.href}
               className={`text-sm font-semibold transition ${
-                pathname === link.href ? 'text-gold' : 'text-[#D9CFEE] hover:text-gold'
+                pathname === link.href ? 'text-white' : 'text-zinc-400 hover:text-white'
               }`}
             >
               {link.label}

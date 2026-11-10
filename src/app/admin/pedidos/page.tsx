@@ -24,8 +24,8 @@ const STATUS_LABEL: Record<Order['status'], string> = {
 }
 
 const STATUS_BADGE: Record<Order['status'], string> = {
-  pending: 'bg-purple-soft text-accent',
-  paid: 'bg-success-soft text-success',
+  pending: 'bg-zinc-100 text-zinc-600',
+  paid: 'bg-emerald-50 text-emerald-700',
   failed: 'bg-red-100 text-red-700',
 }
 
@@ -36,8 +36,8 @@ const FULFILLMENT_LABEL: Record<FulfillmentStatus, string> = {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-paper-raised px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
-const labelClass = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-muted'
+  'w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200'
+const labelClass = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500'
 
 export default function AdminPedidosPage() {
   const [adminKey, setAdminKey] = useState('')
@@ -112,15 +112,15 @@ export default function AdminPedidosPage() {
 
   if (!unlocked) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-paper px-5">
+      <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-5">
         <form
           onSubmit={handleUnlock}
-          className="w-full max-w-sm rounded-2xl border border-line bg-paper-raised p-7 shadow-sm"
+          className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm"
         >
-          <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
+          <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
             Movimax Admin
           </span>
-          <h1 className="mt-1.5 font-display text-2xl font-extrabold text-ink">Acceso de administrador</h1>
+          <h1 className="mt-1.5 text-2xl font-extrabold text-zinc-900">Acceso de administrador</h1>
           <label className={`${labelClass} mt-6`}>Clave de administrador</label>
           <input
             type="password"
@@ -130,7 +130,7 @@ export default function AdminPedidosPage() {
           />
           <button
             type="submit"
-            className="mt-5 w-full rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110"
+            className="mt-5 w-full rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
           >
             Entrar
           </button>
@@ -140,39 +140,39 @@ export default function AdminPedidosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-zinc-50">
       <AdminNav />
       <main className="mx-auto max-w-5xl px-6 py-10 sm:px-8">
-        <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
+        <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
           Órdenes
         </span>
-        <h1 className="mt-1.5 font-display text-3xl font-extrabold text-ink">Pedidos</h1>
+        <h1 className="mt-1.5 text-3xl font-extrabold text-zinc-900">Pedidos</h1>
 
         {error && <p className="mt-4 text-sm font-medium text-red-600">{error}</p>}
 
         {loading ? (
-          <p className="mt-7 text-ink-muted">Cargando...</p>
+          <p className="mt-7 text-zinc-500">Cargando...</p>
         ) : orders.length === 0 ? (
-          <p className="mt-7 text-ink-muted">Todavía no hay pedidos.</p>
+          <p className="mt-7 text-zinc-500">Todavía no hay pedidos.</p>
         ) : (
           <div className="mt-7 flex flex-col gap-4">
             {orders.map((order) => {
               const draft = drafts[order.id]
               return (
-                <div key={order.id} className="rounded-2xl border border-line bg-paper-raised p-6 shadow-sm">
+                <div key={order.id} className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-ink-muted">{order.id}</span>
+                      <span className="font-mono text-xs text-zinc-500">{order.id}</span>
                       <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[order.status]}`}>
                         {STATUS_LABEL[order.status]}
                       </span>
                     </div>
-                    <span className="font-mono text-lg font-bold text-accent tabular-nums">
+                    <span className="font-mono text-lg font-bold text-zinc-900 tabular-nums">
                       {formatPrice(order.totalCents)}
                     </span>
                   </div>
 
-                  <ul className="mb-4 list-inside list-disc text-sm text-ink-muted">
+                  <ul className="mb-4 list-inside list-disc text-sm text-zinc-500">
                     {order.items.map((item, i) => (
                       <li key={i}>
                         {item.quantity}× {item.name}
@@ -181,11 +181,11 @@ export default function AdminPedidosPage() {
                   </ul>
 
                   {order.status !== 'paid' ? (
-                    <p className="text-xs text-ink-muted">
+                    <p className="text-xs text-zinc-500">
                       El envío se puede capturar una vez que el pedido esté pagado.
                     </p>
                   ) : draft ? (
-                    <div className="grid grid-cols-1 items-end gap-3 border-t border-line pt-4 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 items-end gap-3 border-t border-zinc-200 pt-4 sm:grid-cols-3">
                       <div>
                         <label className={labelClass}>Estatus de envío</label>
                         <select
@@ -226,7 +226,7 @@ export default function AdminPedidosPage() {
                         <button
                           onClick={() => handleSave(order.id)}
                           disabled={savingId === order.id}
-                          className="rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+                          className="rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-50"
                         >
                           {savingId === order.id ? 'Guardando...' : 'Guardar envío'}
                         </button>
