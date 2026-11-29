@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { formatPrice } from "@/lib/format";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { getStripe } from "@/lib/stripe";
+import { markOrderPaid } from "@/lib/orders";
 
 type Order = { totalCents: number; status: string; stripeCheckoutSessionId?: string };
 
@@ -34,7 +35,7 @@ export default async function PedidoExitoPage({
   // a false "go pay at OXXO" message.
   let isPendingOxxo = false;
   let isPendingCard = false;
-  if (order?.status === "pending" && order.stripeCheckoutSessionId) {
+  if (order?.status === "pending" && order.stripeCheckoutSessionId && external_reference) {
     try {
       const session = await getStripe().checkout.sessions.retrieve(order.stripeCheckoutSessionId, {
         expand: ["payment_intent.payment_method"],
@@ -45,8 +46,24 @@ export default async function PedidoExitoPage({
         paymentIntent && typeof paymentIntent.payment_method === "object"
           ? paymentIntent.payment_method
           : null;
-      isPendingOxxo = paymentMethod?.type === "oxxo";
-      isPendingCard = !isPendingOxxo;
+      const isOxxo = paymentMethod?.type === "oxxo";
+
+      if (session.payment_status === "paid") {
+        // Stripe already captured the payment but the order is still
+        // "pending" — the webhook either hasn't arrived yet or failed
+        // outright (wrong signing secret, deploy hiccup, etc.). Confirm it
+        // directly from this page too, so the money never sits
+        // unreconciled in Firestore just because the webhook missed it.
+        // markOrderPaid is idempotent, so this is safe even if the webhook
+        // also lands a moment later.
+        await markOrderPaid(external_reference, isOxxo ? "oxxo" : "card", {
+          stripeCheckoutSessionId: session.id,
+        });
+        order = { ...order, status: "paid" };
+      } else {
+        isPendingOxxo = isOxxo;
+        isPendingCard = !isOxxo;
+      }
     } catch {
       // Stripe unreachable — fall through to the generic "confirming"
       // message below instead of guessing OXXO.
