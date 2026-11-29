@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
-import { BoltIcon, CartIcon, MenuIcon, CloseIcon } from "@/components/icons";
+import { useAuth } from "@/components/auth/AuthContext";
+import { BoltIcon, CartIcon, MenuIcon, CloseIcon, UserIcon } from "@/components/icons";
 
 const NAV_LINKS = [
   { href: "/catalogo", label: "Movilidad eléctrica" },
@@ -14,6 +15,7 @@ const NAV_LINKS = [
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { count, open } = useCart();
+  const { firebaseUser } = useAuth();
 
   return (
     <header
@@ -43,6 +45,13 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <Link
+              href={firebaseUser ? "/cuenta" : "/cuenta/iniciar-sesion"}
+              aria-label="Mi cuenta"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-white/5 text-white hover:bg-white/10"
+            >
+              <UserIcon className="h-4 w-4" />
+            </Link>
             <button
               onClick={() => setMenuOpen((v) => !v)}
               aria-label="Abrir menú"

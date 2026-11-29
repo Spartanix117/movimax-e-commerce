@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Baloo_2, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import { CartProvider } from "@/components/cart/CartContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { AuthProvider } from "@/components/auth/AuthContext";
 import "./globals.css";
 
 const baloo = Baloo_2({
@@ -35,10 +36,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${baloo.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
-        <CartProvider>
-          {children}
-          <CartDrawer />
-        </CartProvider>
+        <AuthProvider>
+          <CartProvider>
+            {children}
+            <CartDrawer />
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

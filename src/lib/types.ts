@@ -42,3 +42,16 @@ export type Order = {
     trackingCarrier?: string
     trackingNumber?: string
 }
+
+// "vendedor" only ever manages orders (view + update shipping status) — it
+// has no access to products, pricing, or creating other accounts, which
+// stay admin-only. "cliente" is the self-serve signup role everyone gets
+// by default.
+export type UserRole = "admin" | "vendedor" | "cliente"
+
+export type AppUser = {
+    uid: string
+    email: string
+    name?: string
+    role: UserRole
+}

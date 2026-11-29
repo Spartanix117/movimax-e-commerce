@@ -1,8 +1,10 @@
 import { initializeApp, getApps, getApp, cert, type App, type ServiceAccount } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
+import { getAuth, type Auth } from "firebase-admin/auth";
 
 let cached: Firestore | null = null;
+let cachedAuth: Auth | null = null;
 let cachedApp: App | null = null;
 
 function loadServiceAccount(): ServiceAccount {
@@ -91,6 +93,13 @@ export function getAdminDb(): Firestore {
 
   cached = getFirestore(getAdminApp());
   return cached;
+}
+
+export function getAdminAuth(): Auth {
+  if (cachedAuth) return cachedAuth;
+
+  cachedAuth = getAuth(getAdminApp());
+  return cachedAuth;
 }
 
 export function getAdminBucket() {
