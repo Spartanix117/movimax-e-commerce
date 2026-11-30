@@ -45,6 +45,9 @@ const rows: { slug: string; file: string }[] = [
   { slug: "patin-h2d", file: "patin-h2d.png" },
   { slug: "patin-h4", file: "patin-h4.png" },
   { slug: "patin-discover", file: "patin-discover.png" },
+  { slug: "patin-g2pro", file: "patin-g2pro.png" },
+  { slug: "patin-g3pro", file: "patin-g3pro.png" },
+  { slug: "patin-g4max", file: "patin-g4max.png" },
 ];
 
 async function main() {
