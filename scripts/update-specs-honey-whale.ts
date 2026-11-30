@@ -325,9 +325,10 @@ const rows: Row[] = [
     description: "Rígido pero cómodo, con un asiento acolchonado y una mini cajuela práctica. Su buena velocidad lo hace ideal para llegar a cualquier destino.\n\nSoporte: 120 KG · Llantas: D.11 T.10 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "patin-h4",
-    spec: "Motor 1200W, hasta 60 km/h, autonomía 60 km, batería 52V/20Ah",
-    description: "Potencia avanzada con batería de largo alcance para viajes interurbanos\n\nSoporte: 150 KG · Llantas: 10 Pulg · Material: Aluminio",
+    spec: "Motor 1800-2400W, hasta 70 km/h, autonomía 75 km, batería 60V/20.8Ah",
+    description: "Scooter resistente y confiable, alcanza hasta 70 km/h para que te sientas seguro y estable en cada trayecto.\n\nSoporte: 120 KG · Llantas: 11 Pulg · Material: Aluminio y acero",
   },
   {
     slug: "patin-m1",
