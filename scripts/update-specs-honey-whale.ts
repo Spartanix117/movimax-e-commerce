@@ -25,24 +25,28 @@ const rows: Row[] = [
     description: "Compacta pero potente: la B20 ofrece gran velocidad y autonomía sin que tu bolsillo sufra\n\nSoporte: 120 KG · Llantas: 14 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-bk08",
-    spec: "Motor 1000W, hasta 50 km/h, autonomía 70 km, batería 48V/20Ah",
-    description: "Gama alta de MTB eléctrica con batería de 20AH de largo alcance\n\nSoporte: 150 KG · Llantas: 27.5 Pulg · Material: Aluminio Reforzado",
+    spec: "Motor 1050Wx2, hasta 55 km/h, autonomía 65 km, batería 48V/23.5Ah",
+    description: "Llantas de gran tamaño para recorrer distancias mayores y batería extraíble que facilita la carga.\n\nSoporte: 150 KG · Llantas: 26 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-bw02",
-    spec: "Motor 500W, hasta 35 km/h, autonomía 40 km, batería 48V/10Ah",
-    description: "Bicicleta eléctrica versátil para traslados diarios y urbanos\n\nSoporte: 125 KG · Llantas: 16 Pulg · Material: Acero",
+    spec: "Motor 500-790W, hasta 40 km/h, autonomía 45 km, batería 48V/10.4Ah",
+    description: "Diseñada para todas las estaturas y con asientos cómodos, es una opción práctica y versátil para la movilidad urbana.\n\nSoporte: 140 KG · Llantas: 20 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-f6",
-    spec: "Motor 500W, hasta 40 km/h, autonomía 45 km, batería 48V/12.5Ah",
-    description: "Llantas anchas Fat Tire de 20 pulgadas para cualquier terreno\n\nSoporte: 130 KG · Llantas: 20 Pulg · Material: Aluminio",
+    spec: "Motor 500-790W, hasta 40 km/h, autonomía 45 km, batería 48V/10.4Ah",
+    description: "Bicicleta con diseño delgado y batería extraíble, equipada con una plancha de carga para llevar tus cosas y recorrer mayores distancias sin complicaciones.\n\nSoporte: 120 KG · Llantas: 20 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-f6pro-s",
-    spec: "Motor 750W, hasta 45 km/h, autonomía 50 km, batería 48V/15Ah",
-    description: "Potencia aumentada para pendientes y terreno irregular\n\nSoporte: 140 KG · Llantas: 20 Pulg · Material: Aluminio",
+    spec: "Motor 500-900W, hasta 45 km/h, autonomía 50 km, batería 48V/10.4Ah",
+    description: "Con llantas de 20 pulgadas, ideal para paseos urbanos cómodos y seguros, además cuenta con una plancha de carga para llevar un acompañante o tus cosas.\n\nSoporte: 120 KG · Llantas: 20 Pulg · Material: Aluminio",
   },
   {
     slug: "bicicleta-f6s",
@@ -55,24 +59,28 @@ const rows: Row[] = [
     description: "Diseño tipo montaña con llantas de 26 pulgadas\n\nSoporte: 130 KG · Llantas: 26 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-k6pro",
-    spec: "Motor 750W, hasta 48 km/h, autonomía 60 km, batería 48V/16Ah",
-    description: "Motorización potente de 750W con transmisión hidráulica\n\nSoporte: 150 KG · Llantas: 26 Pulg · Material: Aluminio",
+    spec: "Motor 850W, hasta 55 km/h, autonomía 62 km, batería 48V/15.6Ah",
+    description: "Bicicleta de alto rendimiento con amortiguación eficiente, perfecta para terrenos irregulares y paseos con mayor comodidad.\n\nSoporte: 120 KG · Llantas: 20 Pulg · Material: Hierro",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-k7",
-    spec: "Motor 500W, hasta 45 km/h, autonomía 50 km, batería 48V/13Ah",
-    description: "Rodada 27.5 todoterreno para caminos difíciles de montaña\n\nSoporte: 140 KG · Llantas: 27.5 Pulg · Material: Aluminio",
+    spec: "Motor 500-1080W, hasta 48 km/h, autonomía 45 km, batería 48V/15Ah",
+    description: "Canasta de amplio tamaño para guardar todo lo necesario para trayectos largos. Potencia única.\n\nSoporte: 150 KG · Llantas: 20 Pulg · Material: Hierro",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-s10",
-    spec: "Motor 500W, hasta 40 km/h, autonomía 55 km, batería 48V/15Ah",
-    description: "Marco aerodinámico plegable con cambios Shimano de 7 velocidades\n\nSoporte: 130 KG · Llantas: 20 Pulg · Material: Aluminio",
+    spec: "Motor 500-750W, hasta 45 km/h, autonomía 50 km, batería 48V/12Ah",
+    description: "Con un diseño renovado que potencia la autonomía y la potencia, ahora incluye respaldo para mayor confort en tus viajes.\n\nSoporte: 180 KG · Llantas: 20 Pulg · Material: Acero de alto carbono",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-s13",
-    spec: "Motor 750W, hasta 45 km/h, autonomía 60 km, batería 48V/18Ah",
-    description: "Doble suspensión con batería extraíble de gran capacidad\n\nSoporte: 150 KG · Llantas: 20 Pulg · Material: Aluminio",
+    spec: "Motor 500-800W, hasta 40 km/h, autonomía 60 km, batería 48V/15Ah",
+    description: "Triciclo resistente que soporta grandes cargas y ofrece estabilidad, con asiento cómodo y respaldo para viajes confortables.\n\nSoporte: 130 KG · Llantas: 20 Pulg · Material: Aluminio",
   },
   {
     slug: "bicicleta-s3",
@@ -90,14 +98,16 @@ const rows: Row[] = [
     description: "Olvídate del tráfico y del estrés: bici plegable con suspensión, perfecta para recorrer la ciudad sin perder comodidad\n\nSoporte: 120 KG · Llantas: 14 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-s8",
-    spec: "Motor 500W, hasta 35 km/h, autonomía 45 km, batería 48V/13Ah",
-    description: "Diseño plegable robusto con batería integrada al marco\n\nSoporte: 130 KG · Llantas: 16 Pulg · Material: Aluminio",
+    spec: "Motor 350-450W, hasta 35 km/h, autonomía 50 km, batería 36V/15Ah",
+    description: "Diseño ligero con batería extraíble y resistencia iXP4, ideal para moverte sin preocupaciones bajo lluvias moderadas.\n\nSoporte: 120 KG · Llantas: 26 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "bicicleta-s9pro",
-    spec: "Motor 750W, hasta 42 km/h, autonomía 55 km, batería 48V/15Ah",
-    description: "Bicicleta eléctrica de alto rendimiento y autonomía superior\n\nSoporte: 140 KG · Llantas: 20 Pulg · Material: Aluminio",
+    spec: "Motor 500-1000W, hasta 45 km/h, autonomía 50 km, batería 48V/13Ah",
+    description: "Cuadro plegable y movilidad súper fácil, con una mochila amplia para guardar todo lo que necesites en tus trayectos diarios.\n\nSoporte: 150 KG · Llantas: 20 Pulg · Material: Aluminio",
   },
   {
     slug: "moto-bicicleta-st03",

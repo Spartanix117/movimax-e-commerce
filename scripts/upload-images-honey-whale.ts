@@ -48,6 +48,18 @@ const rows: { slug: string; file: string }[] = [
   { slug: "patin-g2pro", file: "patin-g2pro.png" },
   { slug: "patin-g3pro", file: "patin-g3pro.png" },
   { slug: "patin-g4max", file: "patin-g4max.png" },
+  { slug: "bicicleta-s6pro-s", file: "bicicleta-s6pro-s.png" },
+  { slug: "bicicleta-b20", file: "bicicleta-b20.png" },
+  { slug: "bicicleta-f6", file: "bicicleta-f6.png" },
+  { slug: "bicicleta-f6pro-s", file: "bicicleta-f6pro-s.png" },
+  { slug: "bicicleta-k6pro", file: "bicicleta-k6pro.png" },
+  { slug: "bicicleta-k7", file: "bicicleta-k7.png" },
+  { slug: "bicicleta-bk08", file: "bicicleta-bk08.png" },
+  { slug: "bicicleta-bw02", file: "bicicleta-bw02.png" },
+  { slug: "bicicleta-s9pro", file: "bicicleta-s9pro.png" },
+  { slug: "bicicleta-s10", file: "bicicleta-s10.png" },
+  { slug: "bicicleta-s8", file: "bicicleta-s8.png" },
+  { slug: "bicicleta-s13", file: "bicicleta-s13.png" },
 ];
 
 async function main() {
