@@ -95,6 +95,10 @@ const rows: [ExcelCategory, string, number][] = [
   ["SCOOTERS", "T8MAX", 24399],
   ["SCOOTERS", "DISCOVER", 29900],
   ["SCOOTERS", "F8", 51900],
+  // El catálogo real lo muestra dentro de Scooters (un scooter de
+  // movilidad con asiento, hasta 6 km/h) y no como moto bicicleta —
+  // la lista de precios lo traía mal clasificado.
+  ["SCOOTERS", "YL-07", 14900],
 
   // INFANTILES
   ["INFANTILES", "BDQ-S08", 2027],
@@ -133,7 +137,6 @@ const rows: [ExcelCategory, string, number][] = [
   // MOTO BICI
   ["MOTO BICI", "U1S", 10710],
   ["MOTO BICI", "ST03", 13699],
-  ["MOTO BICI", "YL-07", 14900],
 
   // MOTOS
   ["MOTOS", "U4S", 14700],

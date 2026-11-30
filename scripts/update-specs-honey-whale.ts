@@ -110,9 +110,13 @@ const rows: Row[] = [
     description: "Motobici ligera y cómoda, ideal para cualquier viaje. Su diseño práctico te ofrece la libertad de moverte con facilidad.\n\nSoporte: 150 KG · Llantas: 14 Pulg · Material: Acero",
   },
   {
-    slug: "moto-bicicleta-yl-07",
-    spec: "Motor 600W, hasta 38 km/h, autonomía 60 km, batería 48V/20Ah",
-    description: "Chasis reforzado con amortiguador hidráulico doble y gran asiento\n\nSoporte: 150 KG · Llantas: 14 Pulg · Material: Acero",
+    // Reclasificado: el catálogo real lo muestra como scooter de
+    // movilidad (slug/categoría movidos de moto-bicicleta-yl-07 a
+    // patin-yl-07 — ver scripts/fix-yl07-categoria.ts para la migración
+    // del documento ya existente en Firestore).
+    slug: "patin-yl-07",
+    spec: "Motor 250-300W, hasta 6 km/h, autonomía 28 km, batería 24V/20Ah",
+    description: "Este equipo está diseñado pensando en quienes necesitan un apoyo extra, ofreciendo facilidad de uso y una velocidad segura para ayudar en la movilidad diaria.\n\nSoporte: 130 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
     slug: "moto-dm04",
