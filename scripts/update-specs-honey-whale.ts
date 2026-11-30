@@ -517,9 +517,10 @@ const rows: Row[] = [
     description: "Vehículo con capacidad de 300 kg, diseño más compacto y área de carga que se convierte en asiento para llevar un acompañante cuando lo necesites.\n\nSoporte: 300 KG · Llantas: 16 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-bdq-008",
-    spec: "Motor 4x55W, hasta 12 km/h, autonomía 18 km, batería 24V/7Ah",
-    description: "Auto montable premium con acabados de pintura automotriz\n\nSoporte: 60 KG · Llantas: 11 Pulg · Material: Plástico ABS",
+    spec: "Motor 225W, hasta 8 km/h, autonomía 7 km, batería 7Ah",
+    description: "Moto deportikids con posapies para mayor estabilidad. Cuenta con música y luces led.\n\nSoporte: 60 KG · Llantas: 14.2 Pulg · Material: Metal",
   },
   {
     // Corregido con la ficha real del catálogo.
@@ -556,14 +557,16 @@ const rows: Row[] = [
     description: "Camioneta infantil con bluetooth y control remoto para mayor seguridad.\n\nSoporte: 30 KG · Llantas: 8.86 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-bdq-6088",
-    spec: "Motor 4x90W, hasta 12 km/h, autonomía 20 km, batería 24V/10Ah",
-    description: "Camioneta 4x4 de gran tamaño con amortiguadores reforzados\n\nSoporte: 70 KG · Llantas: 12 Pulg · Material: Plástico ABS / Metal",
+    spec: "Motor 250-300W, hasta 24 km/h, autonomía 22 km, batería 24V/8Ah",
+    description: "Moto infantil con amortiguación para terrenos complicados. Disponible en diferentes colores.\n\nSoporte: 50 KG · Llantas: 14 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-bdq-6288",
-    spec: "Motor 45W, hasta 6 km/h, autonomía 10 km, batería 12V/4.5Ah",
-    description: "Vehículo montable con luces LED delanteras y control remoto\n\nSoporte: 35 KG · Llantas: 7 Pulg · Material: Plástico ABS",
+    spec: "Motor 12-18W, hasta 4 km/h, autonomía 3 km, batería 6V/4Ah",
+    description: "Trimoto con diseño deportivo que cuenta con luces led que prenden en la oscuridad.\n\nSoporte: 30 KG · Llantas: 9.8 Pulg · Material: Metal",
   },
   {
     // Corregido con la ficha real del catálogo.
@@ -572,9 +575,10 @@ const rows: Row[] = [
     description: "Moto infantil tipo chopper con 3 llantas para mayor estabilidad y una caja de almacenamiento.\n\nSoporte: 30 KG · Llantas: 11 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-bdq-6688",
-    spec: "Motor 45W, hasta 6 km/h, autonomía 10 km, batería 12V/4.5Ah",
-    description: "Montable eléctrico estilo aventura para niños\n\nSoporte: 35 KG · Llantas: 7 Pulg · Material: Plástico ABS",
+    spec: "Motor 12-18W, hasta 4 km/h, autonomía 3 km, batería 6V/4Ah",
+    description: "Moto de 3 ruedas, recomendada para menores de 5 años, cuenta con música y luces led.\n\nSoporte: 30 KG · Llantas: 9.8 Pulg · Material: Metal",
   },
   {
     slug: "vehiculo-infantil-bdq-6988",
@@ -643,19 +647,22 @@ const rows: Row[] = [
     description: "Llantas que prenden al rodar y luces RGB en los laterales con todo el estilo Honey Whale.\n\nSoporte: 60 KG · Llantas: D.6.5 T.6 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-j2",
-    spec: "Motor 2x150W, hasta 15 km/h, autonomía 15 km, batería 24V/7Ah",
-    description: "Kart de carreras infantil con derrape controlado\n\nSoporte: 60 KG · Llantas: 8 Pulg · Material: Acero y ABS",
+    spec: "Motor 300-350W, hasta 20 km/h, autonomía 12 km, batería 36V/3.6Ah",
+    description: "Vehículo de dos ruedas, recomendado para niños de 7 años en adelante. Materiales pesados.\n\nSoporte: 70 KG · Llantas: 12 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-jl-005",
-    spec: "Motor 4x45W, hasta 10 km/h, autonomía 15 km, batería 12V/10Ah",
-    description: "Vehículo tipo Buggy todoterreno infantil\n\nSoporte: 55 KG · Llantas: 10 Pulg · Material: Plástico ABS",
+    spec: "Motor 250-350W, hasta 18 km/h, autonomía 10 km, batería 36V/3.6Ah",
+    description: "Scooter con asiento y canasta trasera, cuenta con música y faro de luz en el frente.\n\nSoporte: 80 KG · Llantas: 8 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-jl-006",
-    spec: "Motor 4x55W, hasta 12 km/h, autonomía 18 km, batería 24V/7Ah",
-    description: "Vehículo UTV todoterreno de dos plazas para niños\n\nSoporte: 65 KG · Llantas: 12 Pulg · Material: Plástico ABS",
+    spec: "Motor 300W, hasta 18 km/h, autonomía 10 km, batería 36V/3.6Ah",
+    description: "Este patín cuenta con encendido con llave para mayor seguridad y canastilla trasera.\n\nSoporte: 50 KG · Llantas: 8 Pulg · Material: Metal",
   },
   {
     slug: "vehiculo-infantil-mz007a",
@@ -663,29 +670,34 @@ const rows: Row[] = [
     description: "Cuatrimoto eléctrica grande para niños con llantas de gomas tipo EVA\n\nSoporte: 50 KG · Llantas: 10 Pulg · Material: Plástico ABS / Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-mz007b",
-    spec: "Motor 2x55W, hasta 10 km/h, autonomía 15 km, batería 12V/10Ah",
-    description: "Cuatrimoto con diseño de carreras y suspensión alta\n\nSoporte: 50 KG · Llantas: 10 Pulg · Material: Plástico ABS / Metal",
+    spec: "Motor 200-250W, hasta 20 km/h, autonomía 7 km, batería 36V/3.6Ah",
+    description: "Avalancha con facilidad para derrapar, se recomienda a mayores de 8 años por su velocidad.\n\nSoporte: 70 KG · Llantas: 8-2.8 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-mz008",
-    spec: "Motor 50W, hasta 7 km/h, autonomía 12 km, batería 12V/7Ah",
-    description: "Moto eléctrica estilo pista con luces LED\n\nSoporte: 40 KG · Llantas: 8 Pulg · Material: Plástico ABS",
+    spec: "Motor 150W, hasta 15 km/h, autonomía 6 km, batería 36V/3Ah",
+    description: "Avalancha retractil para toda la familia, compatible con bluetooth y luces en el frente.\n\nSoporte: 50 KG · Llantas: 6.3-2.8 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-mz008b",
-    spec: "Motor 2x45W, hasta 8 km/h, autonomía 12 km, batería 12V/7Ah",
-    description: "Moto montable con ruedas de entrenamiento removibles\n\nSoporte: 45 KG · Llantas: 8 Pulg · Material: Plástico ABS",
+    spec: "Motor 100-150W, hasta 15 km/h, autonomía 6 km, batería 36V/3Ah",
+    description: "Equipo retractil con diseño colorido para pasar horas de diversión con tus hijos.\n\nSoporte: 50 KG · Llantas: 6.3-2.8 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-mz008c",
-    spec: "Motor 2x45W, hasta 8 km/h, autonomía 12 km, batería 12V/7Ah",
-    description: "Edición especial de moto deportiva infantil\n\nSoporte: 45 KG · Llantas: 8 Pulg · Material: Plástico ABS",
+    spec: "Motor 100-150W, hasta 15 km/h, autonomía 6 km, batería 36V/3Ah",
+    description: "Diseño único en este equipo, ideal para niños que les guste derrapar y tener horas de diversión.\n\nSoporte: 50 KG · Llantas: 6.3-2.8 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-nm1",
-    spec: "Motor 500W, hasta 22 km/h, autonomía 20 km, batería 36V/12Ah",
-    description: "Minimoto cross a gasolina/eléctrica de iniciación\n\nSoporte: 75 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 360W, hasta 22 km/h, autonomía 12 km, batería 36V/4Ah",
+    description: "La moto infantil más rápida de Honey Whale, se recomienda a niños mayores de 5 años.\n\nSoporte: 50 KG · Llantas: 12.5 Pulg · Material: Metal",
   },
 ];
 
