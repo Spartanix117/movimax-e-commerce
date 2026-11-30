@@ -235,9 +235,10 @@ const rows: Row[] = [
     description: "Estilo scooter tipo sentado con canastilla trasera útil para carga\n\nSoporte: 140 KG · Llantas: 12 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "patin-discover",
-    spec: "Motor 2x1500W, hasta 70 km/h, autonomía 70 km, batería 60V/28Ah",
-    description: "Diseño vanguardista con potencia de grado profesional y máxima suspensión\n\nSoporte: 160 KG · Llantas: 11 Pulg · Material: Aleación de Aluminio",
+    spec: "Motor 3000-3500W, hasta 65 km/h, autonomía 55 km, batería 60V/20Ah",
+    description: "Con llantas impresionantes el Discoverer no solo corre con potencia, también roba miradas allá por donde pasa.\n\nSoporte: 150 KG · Llantas: 13.5 Pulg · Material: Acero",
   },
   {
     slug: "patin-e9max-n",
@@ -282,19 +283,22 @@ const rows: Row[] = [
     description: "Diseño deportivo y aerodinámico con frenos de disco dobles\n\nSoporte: 150 KG · Llantas: 10 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "patin-g2pro",
-    spec: "Motor 800W, hasta 45 km/h, autonomía 45 km, batería 48V/15Ah",
-    description: "Potencia todoterreno con chasis deportivo de alto impacto\n\nSoporte: 150 KG · Llantas: 10 Pulg · Material: Aluminio",
+    spec: "Motor 800-1640W, hasta 50 km/h, autonomía 50 km, batería 48V/16Ah",
+    description: "Con un diseño que se adapta, ofrece buena velocidad y una experiencia de manejo cómoda y divertida.\n\nSoporte: 120 KG · Llantas: 10 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "patin-g3pro",
-    spec: "Motor 2x1000W, hasta 55 km/h, autonomía 55 km, batería 52V/18Ah",
-    description: "Doble motor hiperpotente para rutas todo terreno y velocidad pura\n\nSoporte: 150 KG · Llantas: 10 Pulg · Material: Aluminio Reforzado",
+    spec: "Motor 800-1640W, hasta 60 km/h, autonomía 56 km, batería 48V/18Ah",
+    description: "Con más velocidad y autonomía que el G2 Pro, y amortiguadores de alto rendimiento lo hacen ideal para sacarle el máximo provecho a cada trayecto.\n\nSoporte: 150 KG · Llantas: 12 Pulg · Material: Aluminio",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "patin-g4max",
-    spec: "Motor 2x1200W, hasta 65 km/h, autonomía 60 km, batería 60V/20Ah",
-    description: "Estructura reforzada, llantas tubeless de 11 pulgadas e hidráulicos\n\nSoporte: 150 KG · Llantas: 11 Pulg · Material: Aluminio",
+    spec: "Motor 2x1000-1640W, hasta 72 km/h, autonomía 60-70 km, batería 60V/20.8Ah",
+    description: "Con un diseño que llama la atención y una velocidad al máximo, el G4 max te garantiza un camino rápido y lleno de estilo.\n\nSoporte: 150 KG · Llantas: 12 Pulg · Material: Aluminio",
   },
   {
     slug: "patin-h10",
