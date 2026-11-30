@@ -149,9 +149,10 @@ const rows: Row[] = [
     description: "Motocicleta tipo pistera urbana de alto cilindraje eléctrico\n\nSoporte: 200 KG · Llantas: 13 Pulg · Material: Aleación de Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "moto-i009",
-    spec: "Motor 1500W, hasta 55 km/h, autonomía 70 km, batería 72V/20Ah",
-    description: "Diseño ejecutivo con baúl de equipaje y espacio amplio\n\nSoporte: 170 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 800-1200W, hasta 50 km/h, autonomía 70 km, batería 60V/24Ah",
+    description: "Motobici cómoda, con cajuela para transportar tus artículos y autonomía suficiente para llegar a cualquier lugar sin preocupaciones.\n\nSoporte: 150 KG · Llantas: 10 Pulg · Material: Acero",
   },
   {
     slug: "moto-kc-cool",
@@ -159,9 +160,10 @@ const rows: Row[] = [
     description: "Estilo moderno y juvenil con pantalla digital inteligente\n\nSoporte: 150 KG · Llantas: 14 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "moto-kcpro",
-    spec: "Motor 800W, hasta 45 km/h, autonomía 60 km, batería 60V/20Ah",
-    description: "Versión pro con mayor potencia de arranque y sistema de alarma\n\nSoporte: 150 KG · Llantas: 14 Pulg · Material: Acero",
+    spec: "Motor 500-800W, hasta 45 km/h, autonomía 60 km, batería 60V/20Ah",
+    description: "Con un diseño que combina estilo y practicidad, te permite desplazarte por la ciudad de manera fácil, ágil y sin complicaciones, disfrutando cada recorrido.\n\nSoporte: 200 KG · Llantas: 14 Pulg · Material: Acero",
   },
   {
     slug: "moto-u3pro",
@@ -179,9 +181,10 @@ const rows: Row[] = [
     description: "Moped compacto urbano para un usuario\n\nSoporte: 150 KG · Llantas: 14 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "moto-u7s",
-    spec: "Motor 1200W, hasta 52 km/h, autonomía 65 km, batería 60V/20Ah",
-    description: "Moto urbana eficiente con amortiguación trasera reforzada\n\nSoporte: 160 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 800-1700W, hasta 55 km/h, autonomía 50 km, batería 48V/20Ah",
+    description: "Motobici resistente con asiento ajustable para colocar cajas u objetos, capaz de cargar hasta 200 kg sin perder comodidad en el manejo.\n\nSoporte: 150 KG · Llantas: 14 Pulg · Material: Acero",
   },
   {
     slug: "moto-u8s",
@@ -189,19 +192,24 @@ const rows: Row[] = [
     description: "Rendimiento óptimo con caja de transporte adaptable\n\nSoporte: 160 KG · Llantas: 10 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "moto-u9s",
-    spec: "Motor 1000W, hasta 50 km/h, autonomía 65 km, batería 60V/20Ah",
-    description: "Chasis largo para mayor comodidad en distancias medias\n\nSoporte: 160 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 500-700W, hasta 45 km/h, autonomía 130 km, batería 60V/36Ah",
+    description: "Nuestra motobici con mayor autonomía, disponible en varios colores para combinar estilo y rendimiento en cada viaje.\n\nSoporte: 200 KG · Llantas: 14 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "moto-una",
-    spec: "Motor 1000W, hasta 50 km/h, autonomía 65 km, batería 60V/20Ah",
-    description: "Diseño elegante tipo vespa urbana eléctrica\n\nSoporte: 160 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 400-800W, hasta 45 km/h, autonomía 60 km, batería 60V/20Ah",
+    description: "Motobici compacta y cómoda para viajar con acompañante, con autonomía suficiente para llegar a cualquier destino.\n\nSoporte: 200 KG · Llantas: 14 Pulg · Material: Acero",
   },
   {
-    slug: "moto-v1",
-    spec: "Motor 1500W, hasta 55 km/h, autonomía 70 km, batería 72V/20Ah",
-    description: "Potencia de 1500W con bateria de 72V de respuesta inmediata\n\nSoporte: 170 KG · Llantas: 10 Pulg · Material: Acero",
+    // Reclasificado de moto-v1 a trimoto-v1: el catálogo real lo muestra
+    // como triciclo (ver fix-v-trimotos-categoria.ts para la migración del
+    // documento ya existente). Specs corregidas con la ficha real.
+    slug: "trimoto-v1",
+    spec: "Motor 800-900W, hasta 25 km/h, autonomía 50-60 km, batería 60V/20Ah",
+    description: "Trimoto amplia y atractiva, con cajuela para tus cosas y velocidad ideal para trayectos cómodos y seguros.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
     slug: "moto-v11",
@@ -219,29 +227,34 @@ const rows: Row[] = [
     description: "La máxima expresión en scooters eléctricos de largo alcance\n\nSoporte: 200 KG · Llantas: 13 Pulg · Material: Aleación de Acero",
   },
   {
-    slug: "moto-v3",
-    spec: "Motor 1000W, hasta 50 km/h, autonomía 60 km, batería 60V/20Ah",
-    description: "Scooter eléctrico amplio para dos pasajeros cómodos\n\nSoporte: 160 KG · Llantas: 10 Pulg · Material: Acero",
+    // Reclasificado de moto-v3 a trimoto-v3 (ver nota en trimoto-v1).
+    slug: "trimoto-v3",
+    spec: "Motor 600-650W, hasta 25 km/h, autonomía 50-60 km, batería 60V/20Ah",
+    description: "Trimoto con asiento retráctil que se convierte en espacio adicional, perfecta para compartir tu viaje con comodidad.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
-    slug: "moto-v4",
-    spec: "Motor 1200W, hasta 52 km/h, autonomía 65 km, batería 60V/20Ah",
-    description: "Frenos de disco combinados y excelente capacidad de aceleración\n\nSoporte: 160 KG · Llantas: 10 Pulg · Material: Acero",
+    // Reclasificado de moto-v4 a trimoto-v4 (ver nota en trimoto-v1).
+    slug: "trimoto-v4",
+    spec: "Motor 500-850W, hasta 30 km/h, autonomía 50 km, batería 60V/20Ah",
+    description: "Trimoto ideal para viajes acompañados, con gran autonomía y un tercer asiento adicional para llevar a un peque cómodamente.\n\nSoporte: 200 KG · Llantas: 12 Pulg · Material: Aluminio",
   },
   {
-    slug: "moto-v5",
-    spec: "Motor 1500W, hasta 60 km/h, autonomía 75 km, batería 72V/20Ah",
-    description: "Suspensión de alto confort y sistema de alarma antirrobo\n\nSoporte: 170 KG · Llantas: 12 Pulg · Material: Acero",
+    // Reclasificado de moto-v5 a trimoto-v5 (ver nota en trimoto-v1).
+    slug: "trimoto-v5",
+    spec: "Motor 800-900W, hasta 25 km/h, autonomía 50-60 km, batería 60V/20Ah",
+    description: "Con velocidad moderada, pero con un diseño increíble y colores llamativos que destacan en cualquier recorrido.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
-    slug: "moto-v6",
-    spec: "Motor 3000W, hasta 75 km/h, autonomía 90 km, batería 72V/35Ah",
-    description: "Diseño maxi scooter confort con respaldo alto para acompañante\n\nSoporte: 180 KG · Llantas: 12 Pulg · Material: Acero",
+    // Reclasificado de moto-v6 a trimoto-v6 (ver nota en trimoto-v1).
+    slug: "trimoto-v6",
+    spec: "Motor 1500-1700W, hasta 25 km/h, autonomía 50-60 km, batería 60V/32Ah",
+    description: "Trimoto con dos asientos amplios, diseñada para disfrutar viajes cómodos en familia o con amigos.\n\nSoporte: 150 KG · Llantas: 10 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "moto-zl",
-    spec: "Motor 1200W, hasta 52 km/h, autonomía 65 km, batería 60V/20Ah",
-    description: "Líneas deportivas y faro frontal de alta penetración LED\n\nSoporte: 160 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 800-1200W, hasta 55 km/h, autonomía 55 km, batería 72V/20Ah",
+    description: "Equipo veloz con la sensación de una motoneta, pero con la ventaja de ser eléctrico y colores vibrantes que te harán destacar en cada trayecto.\n\nSoporte: 150 KG · Llantas: 14 Pulg · Material: Acero",
   },
   {
     slug: "patin-c1pro",
@@ -446,44 +459,53 @@ const rows: Row[] = [
     description: "Motocarro eléctrico de carga pesada con cabina cerrada para conductor\n\nSoporte: 650 KG · Llantas: 12 Pulg Heavy Duty · Material: Acero Industrial",
   },
   {
+    // Corregido con la ficha real del catálogo (los datos anteriores
+    // describían un carguero industrial que no corresponde a este modelo).
     slug: "trimoto-hn-c80-pro",
-    spec: "Motor 2000W, hasta 45 km/h, autonomía 75 km, batería 72V/50Ah",
-    description: "Carguero eléctrico de alta capacidad con sistema volcador hidráulico\n\nSoporte: 600 KG · Llantas: 12 Pulg Heavy Duty · Material: Acero Industrial",
+    spec: "Motor 650-1500W, hasta 30 km/h, autonomía 50 km, batería 60V/32Ah",
+    description: "Mantiene la misma comodidad de la V6, pero con techo incorporado para protegerte del sol y la lluvia durante tus viajes.\n\nSoporte: 200 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-hn-n1",
-    spec: "Motor 800W, hasta 38 km/h, autonomía 55 km, batería 60V/20Ah",
-    description: "Trimoto familiar con capacidad para 3 personas cómodamente\n\nSoporte: 250 KG · Llantas: 10 Pulg · Material: Acero Reforzado",
+    spec: "Motor 500-1300W, hasta 30 km/h, autonomía 50 km, batería 60V/20Ah",
+    description: "Trimoto ideal para salir en familia o con amigos, con dos hileras de asientos cómodos, canasta frontal y asientos removibles que revelan una cajuela.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-hn-n2",
-    spec: "Motor 800W, hasta 38 km/h, autonomía 60 km, batería 60V/20Ah",
-    description: "Chasis extendido con compartimiento de carga cerrado\n\nSoporte: 250 KG · Llantas: 10 Pulg · Material: Acero Reforzado",
+    spec: "Motor 650-1500W, hasta 30 km/h, autonomía 50 km, batería 60V/20Ah",
+    description: "Trimoto con dos hileras de asientos cómodos, un poco más ancha y con gran autonomía, perfecta para llegar a cualquier lugar con familia o amigos.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-hn-n5",
-    spec: "Motor 1000W, hasta 40 km/h, autonomía 60 km, batería 60V/32Ah",
-    description: "Trimoto para carga ligera con batea abatible\n\nSoporte: 300 KG · Llantas: 12 Pulg · Material: Acero Reforzado",
+    spec: "Motor 650-1500W, hasta 30 km/h, autonomía 50 km, batería 60V/20Ah",
+    description: "Cuenta con asientos modificables y techo para protegerte del sol y la lluvia, ideal para viajes cómodos acompañado.\n\nSoporte: 200 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-hn-n7",
-    spec: "Motor 600W, hasta 35 km/h, autonomía 50 km, batería 48V/20Ah",
-    description: "Trimoto pasajeros estable para movilidad urbana accesible\n\nSoporte: 200 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 500-1300W, hasta 30 km/h, autonomía 50 km, batería 60V/20Ah",
+    description: "Trimoto perfecta para compartir viajes, con gran autonomía y un tercer asiento pensado para transportar a un peque con comodidad.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-hn-n8",
-    spec: "Motor 800W, hasta 35 km/h, autonomía 55 km, batería 60V/20Ah",
-    description: "Diseño confort con respaldo reclinable para adultos mayores o carga\n\nSoporte: 220 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 500-1300W, hasta 30 km/h, autonomía 50 km, batería 60V/20Ah",
+    description: "Ideal para trayectos largos en compañía, con gran autonomía y un tercer asiento y canasta.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-hn-n9",
-    spec: "Motor 1500W, hasta 45 km/h, autonomía 70 km, batería 72V/45Ah",
-    description: "Trimoto cerrada con cabina de protección contra lluvia y clima\n\nSoporte: 350 KG · Llantas: 12 Pulg · Material: Acero y Fibra de Vidrio",
+    spec: "Motor 650-1500W, hasta 30 km/h, autonomía 50 km, batería 60V/32Ah",
+    description: "Trimoto espaciosa y cómoda para más de una persona, con canasta, buena velocidad y autonomía suficiente para recorrer largas distancias.\n\nSoporte: 200 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-hn-v1",
-    spec: "Motor 600W, hasta 35 km/h, autonomía 50 km, batería 48V/20Ah",
-    description: "Trimoto de tres ruedas con doble asiento y cesta de carga\n\nSoporte: 200 KG · Llantas: 10 Pulg · Material: Acero",
+    spec: "Motor 500-1300W, hasta 30 km/h, autonomía 50 km, batería 60V/20Ah",
+    description: "Con estilo retro y colores pasteles, esta trimoto roba miradas y es un equipo ideal para presumir mientras disfrutas cada viaje.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
     slug: "trimoto-sz-110",

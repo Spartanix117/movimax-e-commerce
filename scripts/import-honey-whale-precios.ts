@@ -145,18 +145,13 @@ const rows: [ExcelCategory, string, number][] = [
   ["MOTOS", "KC-COOL", 15799],
   ["MOTOS", "KCPRO", 17830],
   ["MOTOS", "UNA", 19469],
-  ["MOTOS", "V3", 19269],
   ["MOTOS", "U8S", 20875],
-  ["MOTOS", "V4", 20789],
-  ["MOTOS", "V1", 22049],
   ["MOTOS", "U9s", 20820],
   ["MOTOS", "ZL", 20850],
   ["MOTOS", "U7S", 20999],
   ["MOTOS", "I009", 23869],
-  ["MOTOS", "V5", 24450],
   ["MOTOS", "V11", 30150],
   ["MOTOS", "V15", 31300],
-  ["MOTOS", "V6", 34220],
   ["MOTOS", "V16", 46750],
   ["MOTOS", "F160", 46149],
   ["MOTOS", "DM04", 31050],
@@ -164,6 +159,15 @@ const rows: [ExcelCategory, string, number][] = [
   ["MOTOS", "DM05", 40700],
 
   // TRIMOTOS
+  // V1, V3, V4, V5, V6 venían en MOTOS en la lista de precios, pero el
+  // catálogo real los muestra como triciclos de 3 ruedas (mismo tipo de
+  // error que YL-07) — ver scripts/fix-v-trimotos-categoria.ts para la
+  // migración de los documentos ya existentes en Firestore.
+  ["TRIMOTOS", "V1", 22049],
+  ["TRIMOTOS", "V3", 19269],
+  ["TRIMOTOS", "V4", 20789],
+  ["TRIMOTOS", "V5", 24450],
+  ["TRIMOTOS", "V6", 34220],
   ["TRIMOTOS", "HN-N7", 22850],
   ["TRIMOTOS", "HN-V1", 22850],
   ["TRIMOTOS", "HN-N8", 24899],
