@@ -566,9 +566,10 @@ const rows: Row[] = [
     description: "Vehículo montable con luces LED delanteras y control remoto\n\nSoporte: 35 KG · Llantas: 7 Pulg · Material: Plástico ABS",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-bdq-6388",
-    spec: "Motor 4x45W, hasta 9 km/h, autonomía 15 km, batería 12V/10Ah",
-    description: "Montable tipo camioneta con amortiguadores y luces traseras\n\nSoporte: 50 KG · Llantas: 10 Pulg · Material: Plástico ABS",
+    spec: "Motor 20-28W, hasta 4 km/h, autonomía 3 km, batería 12V/4.5Ah",
+    description: "Moto infantil tipo chopper con 3 llantas para mayor estabilidad y una caja de almacenamiento.\n\nSoporte: 30 KG · Llantas: 11 Pulg · Material: Metal",
   },
   {
     slug: "vehiculo-infantil-bdq-6688",
@@ -596,9 +597,10 @@ const rows: Row[] = [
     description: "Cuatrimoto infantil con diseño deportivo y sonidos\n\nSoporte: 35 KG · Llantas: 7 Pulg · Material: Plástico ABS",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "vehiculo-infantil-bdq-916",
-    spec: "Motor 50W, hasta 7 km/h, autonomía 10 km, batería 12V/7Ah",
-    description: "Cuatrimoto deportiva con acelerador de pedal\n\nSoporte: 40 KG · Llantas: 8 Pulg · Material: Plástico ABS",
+    spec: "Motor 12-18W, hasta 4 km/h, autonomía 3 km, batería 6V/4Ah",
+    description: "Trimoto infantil para trayectos cortos, disponible en 3 colores y cuenta con música y luces led.\n\nSoporte: 30 KG · Llantas: 8.7 Pulg · Material: Metal",
   },
   {
     slug: "vehiculo-infantil-bdq-k1",
