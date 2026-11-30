@@ -81,6 +81,11 @@ const rows: { slug: string; file: string }[] = [
   { slug: "trimoto-hn-n7", file: "trimoto-hn-n7.png" },
   { slug: "trimoto-hn-n8", file: "trimoto-hn-n8.png" },
   { slug: "trimoto-hn-n9", file: "trimoto-hn-n9.png" },
+  { slug: "moto-dm04", file: "moto-dm04.png" },
+  { slug: "moto-dm05", file: "moto-dm05.png" },
+  { slug: "moto-dm06", file: "moto-dm06.png" },
+  { slug: "trimoto-h21", file: "trimoto-h21.png" },
+  { slug: "trimoto-sz-110", file: "trimoto-sz-110.png" },
 ];
 
 async function main() {

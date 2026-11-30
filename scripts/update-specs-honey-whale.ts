@@ -134,14 +134,16 @@ const rows: Row[] = [
     description: "La moto que estabas esperando, conoce la potencia que te brinda y disfruta de su doble asiento.\n\nVelocidades: 40 km/h (hasta 100 km) · 60 km/h (hasta 75 km) · 80 km/h (hasta 60 km)\nSoporte: 150 KG · Llantas: 110/70-12 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "moto-dm05",
-    spec: "Motor 4000W, hasta 90 km/h, autonomía 100 km, batería 72V/45Ah",
-    description: "Súper deportiva eléctrica con frenos de disco hidráulicos dobles\n\nSoporte: 180 KG · Llantas: 12 Pulg · Material: Acero Reforzado",
+    spec: "Motor 3000-3700W, 4 velocidades (40/55/65/80 km/h), autonomía hasta 100 km, batería 72V/38Ah",
+    description: "Lleva todo lo que necesites gracias a su caja de seguridad en la parte trasera. Además, cuenta con sliders para mayor seguridad.\n\nVelocidades: 40 km/h (hasta 100 km) · 55 km/h (hasta 80 km) · 65 km/h (hasta 74 km) · 80 km/h (hasta 60 km)\nSoporte: 150 KG · Llantas: 130/70-12 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "moto-dm06",
-    spec: "Motor 3500W, hasta 85 km/h, autonomía 95 km, batería 72V/40Ah",
-    description: "Estilo naked deportivo con gran torque de aceleración\n\nSoporte: 180 KG · Llantas: 12 Pulg · Material: Acero Reforzado",
+    spec: "Motor 3000-3700W, 3 velocidades (45/60/90 km/h), autonomía hasta 100 km, batería 72V/38Ah",
+    description: "El modelo deportivo más cotizado de todo el mercado. Disfruta de la velocidad máxima y el nuevo diseño de este equipo.\n\nVelocidades: 45 km/h (hasta 100 km) · 60 km/h (hasta 75 km) · 90 km/h (hasta 60 km)\nSoporte: 200 KG · Llantas: 120/70-12 Pulg · Material: Acero",
   },
   {
     slug: "moto-f160",
@@ -454,9 +456,10 @@ const rows: Row[] = [
     description: "Equipo con buena velocidad y autonomía, diseño moderno y amortiguadores que garantizan comodidad en cada viaje.\n\nSoporte: 120 KG · Llantas: 12 Pulg · Material: Metal",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-h21",
-    spec: "Motor 2200W, hasta 50 km/h, autonomía 80 km, batería 72V/52Ah",
-    description: "Motocarro eléctrico de carga pesada con cabina cerrada para conductor\n\nSoporte: 650 KG · Llantas: 12 Pulg Heavy Duty · Material: Acero Industrial",
+    spec: "Motor 1000-2140W, hasta 35 km/h, autonomía 60-70 km, batería 60V/58Ah",
+    description: "Equipo de carga con capacidad de hasta 600 kg, techo en el área del conductor y bocina con conexión Bluetooth para un viaje más cómodo y entretenido.\n\nSoporte: 600 KG · Llantas: 12 Pulg · Material: Acero",
   },
   {
     // Corregido con la ficha real del catálogo (los datos anteriores
@@ -508,9 +511,10 @@ const rows: Row[] = [
     description: "Con estilo retro y colores pasteles, esta trimoto roba miradas y es un equipo ideal para presumir mientras disfrutas cada viaje.\n\nSoporte: 150 KG · Llantas: 8 Pulg · Material: Acero",
   },
   {
+    // Corregido con la ficha real del catálogo.
     slug: "trimoto-sz-110",
-    spec: "Motor 1200W, hasta 40 km/h, autonomía 65 km, batería 60V/32Ah",
-    description: "Trimoto de carga pesada uso rudo comercial\n\nSoporte: 400 KG · Llantas: 12 Pulg · Material: Estructura de Acero Heavy Duty",
+    spec: "Motor 800-1905W, hasta 40 km/h, autonomía 50-60 km, batería 60V/32Ah",
+    description: "Vehículo con capacidad de 300 kg, diseño más compacto y área de carga que se convierte en asiento para llevar un acompañante cuando lo necesites.\n\nSoporte: 300 KG · Llantas: 16 Pulg · Material: Acero",
   },
   {
     slug: "vehiculo-infantil-bdq-008",
