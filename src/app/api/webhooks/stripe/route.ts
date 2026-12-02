@@ -47,17 +47,23 @@ export async function POST(req: NextRequest) {
   const orderId = session.client_reference_id;
   if (!orderId) return NextResponse.json({ received: true });
 
+  // Stripe Checkout always collects this for payment, logged-in customer or
+  // not — it's how markOrderPaid can email an order confirmation regardless
+  // of whether the buyer had an account.
+  const customerEmail = session.customer_details?.email;
+  const emailField: Record<string, string> = customerEmail ? { customerEmail } : {};
+
   switch (event.type) {
     case "checkout.session.completed":
       // Card payments are captured synchronously; OXXO stays "unpaid" here
       // until the customer actually pays the voucher at the store — that
       // resolves later via async_payment_succeeded/failed below.
       if (session.payment_status === "paid") {
-        await markOrderPaid(orderId, "card", { stripeCheckoutSessionId: session.id });
+        await markOrderPaid(orderId, "card", { stripeCheckoutSessionId: session.id, ...emailField });
       }
       break;
     case "checkout.session.async_payment_succeeded":
-      await markOrderPaid(orderId, "oxxo", { stripeCheckoutSessionId: session.id });
+      await markOrderPaid(orderId, "oxxo", { stripeCheckoutSessionId: session.id, ...emailField });
       break;
     case "checkout.session.async_payment_failed":
     case "checkout.session.expired":

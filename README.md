@@ -219,6 +219,30 @@ Repite los pasos con el interruptor de **"Modo de prueba" desactivado**
 (llaves que empiezan con `sk_live_`), y configura el endpoint de webhook de
 producción apuntando a `https://tudominio.com/api/webhooks/stripe`.
 
+## Correos automáticos (Resend)
+
+`src/lib/email.ts` manda tres correos, todos "best-effort" — si Resend
+falla o no está configurado, el pago/envío/login sigue funcionando igual,
+solo no sale ese correo (se registra el error, nada más):
+
+1. **Confirmación de pedido** — al cliente, cuando el webhook de Stripe
+   marca el pedido como `paid` (`markOrderPaid` en `src/lib/orders.ts`).
+   El correo del cliente lo da el propio Stripe Checkout
+   (`session.customer_details.email`), así que esto funciona igual con o
+   sin cuenta en el sitio.
+2. **Aviso de envío** — al cliente, cuando un admin/vendedor marca un
+   pedido como "Enviado" en `/admin/pedidos` (solo en la transición, no
+   cada vez que se edita el número de rastreo después).
+3. **Alerta de inicio de sesión** — solo a cuentas **admin/vendedor**,
+   cada vez que inician sesión en `/cuenta/iniciar-sesion` (no a clientes,
+   y no en cada recarga de página — solo en el login real).
+
+Para activarlo: cuenta en [resend.com](https://resend.com), copia tu API
+key a `RESEND_API_KEY` en `.env`. El remitente por defecto
+(`onboarding@resend.dev`) funciona sin configurar nada más; para mandar
+desde tu propio dominio, verifícalo en Resend → Domains y cambia
+`RESEND_FROM_EMAIL`.
+
 > **Nota:** el proyecto empezó usando Mercado Pago, pero su sandbox
 > rechazaba todo pago de prueba con "una de las partes... es de prueba" sin
 > importar la configuración de cuenta/navegador — confirmado que no era un

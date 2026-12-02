@@ -1,5 +1,6 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 
 // Marks the order paid exactly once even if the payment provider retries
 // the notification, so stock is decremented only for the first successful
@@ -37,6 +38,18 @@ export async function markOrderPaid(
   for (const item of orderData.items) {
     await adminDb.collection("products").doc(item.productId).update({
       stock: FieldValue.increment(-item.quantity),
+    });
+  }
+
+  // customerEmail only ever arrives through extraFields (see the Stripe
+  // webhook) — a guest or test order with no email on file just skips this,
+  // same as the rest of this function treats email as best-effort.
+  const customerEmail = orderData.customerEmail;
+  if (typeof customerEmail === "string" && customerEmail) {
+    await sendOrderConfirmationEmail(customerEmail, {
+      id: orderId,
+      items: orderData.items,
+      totalCents: orderData.totalCents,
     });
   }
 }

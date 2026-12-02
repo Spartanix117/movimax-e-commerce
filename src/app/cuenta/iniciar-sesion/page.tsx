@@ -24,7 +24,18 @@ export default function IniciarSesionPage() {
     setError('')
     setLoading(true)
     try {
-      await signInWithEmailAndPassword(getFirebaseAuth(), email, password)
+      const credential = await signInWithEmailAndPassword(getFirebaseAuth(), email, password)
+      // Fire-and-forget — a failed/slow email alert should never hold up or
+      // break getting the customer into their account.
+      credential.user
+        .getIdToken()
+        .then((token) =>
+          fetch('/api/auth/login-alert', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+          })
+        )
+        .catch(() => {})
       router.push('/cuenta')
     } catch {
       setError('Correo o contraseña incorrectos.')

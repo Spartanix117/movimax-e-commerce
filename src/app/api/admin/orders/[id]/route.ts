@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { requireRole } from "@/lib/auth-server";
+import { sendShippingEmail } from "@/lib/email";
 import type { FulfillmentStatus } from "@/lib/types";
 
 const VALID_STATUSES: FulfillmentStatus[] = ["preparando", "enviado", "entregado"];
@@ -49,11 +50,30 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       );
     }
 
+    const trimmedCarrier = typeof trackingCarrier === "string" ? trackingCarrier.trim() : "";
+    const trimmedNumber = typeof trackingNumber === "string" ? trackingNumber.trim() : "";
     await orderRef.update({
       fulfillmentStatus,
-      trackingCarrier: typeof trackingCarrier === "string" ? trackingCarrier.trim() : "",
-      trackingNumber: typeof trackingNumber === "string" ? trackingNumber.trim() : "",
+      trackingCarrier: trimmedCarrier,
+      trackingNumber: trimmedNumber,
     });
+
+    // Only on the transition into "enviado" — re-saving tracking info while
+    // it's already "enviado" shouldn't re-send the same email every time.
+    const previousData = order.data();
+    const customerEmail = previousData?.customerEmail;
+    if (
+      fulfillmentStatus === "enviado" &&
+      previousData?.fulfillmentStatus !== "enviado" &&
+      typeof customerEmail === "string" &&
+      customerEmail
+    ) {
+      await sendShippingEmail(customerEmail, {
+        id,
+        trackingCarrier: trimmedCarrier,
+        trackingNumber: trimmedNumber,
+      });
+    }
   } catch {
     return NextResponse.json({ error: "No se pudo actualizar el pedido." }, { status: 500 });
   }
