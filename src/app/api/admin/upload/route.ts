@@ -12,9 +12,8 @@ const EXTENSION_BY_MIME: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  // Only relevant to editing products, so admin-only like the rest of the
-  // catalog-mutating routes.
-  const auth = await requireRole(req, ["admin"]);
+  // A vendedor needs this too, to add photos to their own products.
+  const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
   let bucket;

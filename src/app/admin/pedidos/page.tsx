@@ -41,7 +41,7 @@ const inputClass =
 const labelClass = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500'
 
 export default function AdminPedidosPage() {
-  const { ready, name, signOut, authFetch } = useAdminGuard()
+  const { ready, role, name, signOut, authFetch } = useAdminGuard()
 
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
@@ -108,7 +108,7 @@ export default function AdminPedidosPage() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
-      <AdminNav name={name} signOut={signOut} />
+      <AdminNav name={name} signOut={signOut} role={role} />
       <main className="mx-auto max-w-5xl px-6 py-10 sm:px-8">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
           Órdenes

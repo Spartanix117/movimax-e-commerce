@@ -7,7 +7,7 @@ import { useAuth } from '@/components/auth/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { formatPrice } from '@/lib/format'
-import { BoxIcon, TruckIcon } from '@/components/icons'
+import { BoxIcon, CardIcon, TruckIcon } from '@/components/icons'
 import type { FulfillmentStatus, UserRole } from '@/lib/types'
 
 const ROLE_LABEL: Record<UserRole, string> = {
@@ -129,6 +129,14 @@ export default function CuentaPage() {
         {isStaff ? (
           <div className="mt-8 flex flex-col gap-3">
             <h2 className="font-display text-lg font-bold">Accesos rápidos</h2>
+            {role === 'admin' && (
+              <QuickLinkCard
+                href="/admin"
+                icon={CardIcon}
+                title="Resumen"
+                description="Ventas, pedidos por estatus y envío"
+              />
+            )}
             <QuickLinkCard
               href="/admin/pedidos"
               icon={TruckIcon}
@@ -138,11 +146,11 @@ export default function CuentaPage() {
             <QuickLinkCard
               href="/admin/productos"
               icon={BoxIcon}
-              title={role === 'admin' ? 'Productos' : 'Catálogo'}
+              title={role === 'admin' ? 'Productos' : 'Mis productos'}
               description={
                 role === 'admin'
                   ? 'Agrega, edita o borra productos del catálogo'
-                  : 'Consulta el catálogo y el stock disponible'
+                  : 'Crea y administra los productos de tu tienda'
               }
             />
             <button

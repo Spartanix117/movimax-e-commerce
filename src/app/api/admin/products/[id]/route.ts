@@ -1,16 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
-import { requireRole } from "@/lib/auth-server";
+import { requireRole, type AuthenticatedUser } from "@/lib/auth-server";
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+// Admin can touch any product; a vendedor only their own (ownerId set at
+// creation time — see POST /api/admin/products). Returns null to mean "go
+// ahead", or a 403/404 response to return as-is. A missing doc returns
+// null here on purpose — the caller's own update()/delete() already
+// handles "doesn't exist" the way each one needs to.
+async function checkOwnership(id: string, auth: AuthenticatedUser): Promise<NextResponse | null> {
+  if (auth.role !== "vendedor") return null;
+  const doc = await getAdminDb().collection("products").doc(id).get();
+  if (doc.exists && doc.data()?.ownerId !== auth.uid) {
+    return NextResponse.json({ error: "No tienes permiso para modificar este producto." }, { status: 403 });
+  }
+  return null;
+}
+
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireRole(req, ["admin"]);
+  const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
+  const ownershipError = await checkOwnership(id, auth);
+  if (ownershipError) return ownershipError;
 
   let body: Record<string, unknown>;
   try {
@@ -70,10 +86,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireRole(req, ["admin"]);
+  const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
+  const ownershipError = await checkOwnership(id, auth);
+  if (ownershipError) return ownershipError;
 
   try {
     await getAdminDb().collection("products").doc(id).delete();

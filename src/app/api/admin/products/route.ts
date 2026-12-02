@@ -20,9 +20,9 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 export async function POST(req: NextRequest) {
-  // Creating/editing products is admin-only — a vendedor can only view the
-  // catalog (see GET below), never change it.
-  const auth = await requireRole(req, ["admin"]);
+  // A vendedor can create products too, but only ever manages their own —
+  // see the forced ownerId below and the GET filter.
+  const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
   let adminDb;
@@ -98,6 +98,11 @@ export async function POST(req: NextRequest) {
         description: description?.trim() || "",
         imageUrl: imageUrl?.trim() || "",
         isActive: true,
+        // Forced server-side, never taken from the request body — a
+        // vendedor could otherwise claim someone else's product by setting
+        // any ownerId it wants. Admin-created products stay unowned
+        // (general catalog).
+        ...(auth.role === "vendedor" ? { ownerId: auth.uid } : {}),
       });
   } catch (err) {
     // gRPC ALREADY_EXISTS
@@ -111,13 +116,17 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  // Read-only for vendedor too — it needs to see stock/catalog, just not
-  // change it.
+  // Admin sees the whole catalog; a vendedor sees only their own products —
+  // this is their product-management view, not a browse-everything catalog.
   const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
   try {
-    const snapshot = await getAdminDb().collection("products").get();
+    const adminDb = getAdminDb();
+    const snapshot =
+      auth.role === "vendedor"
+        ? await adminDb.collection("products").where("ownerId", "==", auth.uid).get()
+        : await adminDb.collection("products").get();
     // doc.data() alone omits the Firestore document id — the admin UI needs
     // it (as React key, and as the id in PUT/DELETE /api/admin/products/[id])
     // and no product field stores it, so it must come from doc.id here.

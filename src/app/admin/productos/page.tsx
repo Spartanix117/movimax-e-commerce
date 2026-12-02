@@ -34,7 +34,6 @@ const labelClass = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide t
 
 export default function AdminProductosPage() {
   const { ready, role, name, signOut, authFetch } = useAdminGuard()
-  const canEdit = role === 'admin'
 
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
@@ -173,21 +172,20 @@ export default function AdminProductosPage() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
-      <AdminNav name={name} signOut={signOut} />
+      <AdminNav name={name} signOut={signOut} role={role} />
       <main className="mx-auto max-w-5xl px-6 py-10 sm:px-8">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
-          Catálogo
+          {role === 'admin' ? 'Catálogo' : 'Tu tienda'}
         </span>
         <h1 className="mt-1.5 text-3xl font-extrabold text-zinc-900">
-          {canEdit ? 'Administrar productos' : 'Catálogo'}
+          {role === 'admin' ? 'Administrar productos' : 'Mis productos'}
         </h1>
-        {!canEdit && (
+        {role === 'vendedor' && (
           <p className="mt-1.5 text-sm text-zinc-500">
-            Solo lectura — pídele a un administrador que haga cambios al catálogo.
+            Solo ves y administras los productos que tú diste de alta.
           </p>
         )}
 
-        {canEdit && (
         <form
           onSubmit={handleSubmit}
           className="mt-7 grid grid-cols-2 gap-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm"
@@ -282,10 +280,9 @@ export default function AdminProductosPage() {
             )}
           </div>
         </form>
-        )}
 
         <h2 className="mt-10 mb-4 text-xl font-bold text-zinc-900">
-          Productos <span className="text-zinc-500">({products.length})</span>
+          {role === 'admin' ? 'Productos' : 'Tus productos'} <span className="text-zinc-500">({products.length})</span>
         </h2>
 
         {loading ? (
@@ -300,7 +297,7 @@ export default function AdminProductosPage() {
                   <th>Categoría</th>
                   <th>Precio</th>
                   <th>Stock</th>
-                  {canEdit && <th className="pr-5"></th>}
+                  <th className="pr-5"></th>
                 </tr>
               </thead>
               <tbody>
@@ -318,12 +315,10 @@ export default function AdminProductosPage() {
                     <td className="text-zinc-500">{categoryName(p.categoryId)}</td>
                     <td className="font-mono text-zinc-900">${(p.priceCents / 100).toLocaleString('es-MX')}</td>
                     <td className={p.stock > 0 ? 'text-emerald-600' : 'text-zinc-500'}>{p.stock}</td>
-                    {canEdit && (
-                      <td className="space-x-4 py-2.5 pr-5 text-right">
-                        <button onClick={() => startEdit(p)} className="font-semibold text-zinc-900 hover:underline">Editar</button>
-                        <button onClick={() => handleDelete(p.id)} className="font-semibold text-red-600 hover:underline">Borrar</button>
-                      </td>
-                    )}
+                    <td className="space-x-4 py-2.5 pr-5 text-right">
+                      <button onClick={() => startEdit(p)} className="font-semibold text-zinc-900 hover:underline">Editar</button>
+                      <button onClick={() => handleDelete(p.id)} className="font-semibold text-red-600 hover:underline">Borrar</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

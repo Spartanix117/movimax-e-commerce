@@ -113,11 +113,18 @@ El sitio tiene tres roles (`src/lib/types.ts`, tipo `UserRole`):
 - **cliente** — se registra solo desde `/cuenta/registro`. Puede ver su
   historial de pedidos en `/cuenta`.
 - **vendedor** — solo lo crea un admin (ver abajo). Entra a `/admin/pedidos`
-  (acceso completo: actualizar estatus de envío/rastreo) y a
-  `/admin/productos` en modo **solo lectura** (ve catálogo y stock, no
-  puede crear/editar/borrar).
-- **admin** — acceso completo a `/admin/productos` y `/admin/pedidos`, y
-  puede crear cuentas de admin/vendedor/cliente vía `/api/admin/users`.
+  con acceso completo (actualizar estatus de envío/rastreo de **cualquier**
+  pedido). En `/admin/productos` solo ve y administra **sus propios**
+  productos (los que él mismo dio de alta) — crear, editar, borrar y
+  subir foto, igual que un admin, pero acotado a su propia tienda dentro
+  del catálogo (campo `ownerId` en el producto, forzado del lado del
+  servidor — un vendedor no puede tocar productos de otro ni del catálogo
+  general).
+- **admin** — acceso completo a todo el catálogo (el suyo y el de
+  cualquier vendedor) y a todos los pedidos, un **resumen de ventas**
+  en `/admin` (ventas de hoy/semana/mes/histórico, pedidos por estatus y
+  por estatus de envío — `/api/admin/dashboard`), y puede crear cuentas de
+  admin/vendedor/cliente vía `/api/admin/users`.
 
 El rol se guarda como *custom claim* de Firebase Auth (firmado por
 Firebase — un cliente no puede falsificar su propio rol editando algo en

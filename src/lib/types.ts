@@ -16,6 +16,11 @@ export type Product = {
     categoryId: string
     isActive?: boolean
     imageUrl?: string
+    // Set to a vendedor's uid when they created it from their own
+    // /admin/productos (they only ever see/manage their own products from
+    // there). Absent for the general catalog an admin manages — admin sees
+    // and can edit everything either way.
+    ownerId?: string
 }
 
 export type ProductWithCategory = Product & { category: Category }

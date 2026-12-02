@@ -2,14 +2,26 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import type { UserRole } from '@/lib/types'
 
-const LINKS = [
+const STAFF_LINKS = [
   { href: '/admin/productos', label: 'Productos' },
   { href: '/admin/pedidos', label: 'Pedidos' },
 ]
 
-export function AdminNav({ name, signOut }: { name?: string; signOut?: () => Promise<void> }) {
+export function AdminNav({
+  name,
+  signOut,
+  role,
+}: {
+  name?: string
+  signOut?: () => Promise<void>
+  role?: UserRole | null
+}) {
   const pathname = usePathname()
+  // The sales dashboard is business-wide — only admin has any use for it,
+  // a vendedor only ever sees their own products/orders.
+  const links = role === 'admin' ? [{ href: '/admin', label: 'Resumen' }, ...STAFF_LINKS] : STAFF_LINKS
 
   return (
     <header className="border-b border-zinc-800 bg-zinc-900">
@@ -22,7 +34,7 @@ export function AdminNav({ name, signOut }: { name?: string; signOut?: () => Pro
         </Link>
 
         <nav className="flex items-center gap-5">
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
