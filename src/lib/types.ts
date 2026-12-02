@@ -41,6 +41,10 @@ export type Order = {
     fulfillmentStatus?: FulfillmentStatus
     trackingCarrier?: string
     trackingNumber?: string
+    // Only set when the customer was signed in at checkout — a guest
+    // checkout order has no userId, and stays reachable only by its id
+    // (see /api/orders/[id]/track).
+    userId?: string
 }
 
 // "vendedor" only ever manages orders (view + update shipping status) — it

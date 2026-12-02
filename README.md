@@ -106,20 +106,38 @@ Esto es lo mismo que hace que el proyecto funcione tanto en tu computadora
 como una vez publicado en Vercel — un archivo `.json` en disco no
 sobreviviría ahí, pero variables de entorno sí.
 
-## Panel de administración
+## Cuentas de usuario y panel de administración
 
-`/admin/productos` es una página simple para agregar, editar y borrar
-productos sin tocar código. Está protegida con una clave compartida (no es
-un login de usuario con contraseña, es más parecido a una "clave de acceso"
-única):
+El sitio tiene tres roles (`src/lib/types.ts`, tipo `UserRole`):
 
-1. Pon un valor en `.env`: `ADMIN_API_KEY="algo-largo-y-difícil-de-adivinar"`.
-2. Entra a `/admin/productos` en el navegador y captura esa misma clave
-   cuando te la pida.
+- **cliente** — se registra solo desde `/cuenta/registro`. Puede ver su
+  historial de pedidos en `/cuenta`.
+- **vendedor** — solo lo crea un admin (ver abajo). Entra a `/admin/pedidos`
+  (acceso completo: actualizar estatus de envío/rastreo) y a
+  `/admin/productos` en modo **solo lectura** (ve catálogo y stock, no
+  puede crear/editar/borrar).
+- **admin** — acceso completo a `/admin/productos` y `/admin/pedidos`, y
+  puede crear cuentas de admin/vendedor/cliente vía `/api/admin/users`.
 
-Cualquiera con esa clave puede administrar el catálogo — trátala como una
-contraseña (no la compartas por WhatsApp/correo sin cifrar, cámbiala si
-crees que se filtró).
+El rol se guarda como *custom claim* de Firebase Auth (firmado por
+Firebase — un cliente no puede falsificar su propio rol editando algo en
+el navegador) y se verifica en el servidor en cada ruta `/api/admin/*`
+(`src/lib/auth-server.ts`).
+
+**Primera cuenta de admin**: como no existe ningún admin todavía para crear
+el primero desde la UI, se hace con un script directo contra el Admin SDK:
+
+```bash
+npm run create:user -- tu-correo@ejemplo.com "unaContraseñaSegura" admin "Tu nombre"
+```
+
+(cambia `admin` por `vendedor` o `cliente` para los otros roles). Requiere
+tener el método de inicio de sesión **Correo/contraseña** habilitado en
+Firebase Console → Authentication → Sign-in method.
+
+`/admin/productos` y `/admin/pedidos` piden iniciar sesión con una de estas
+cuentas (te mandan a `/cuenta/iniciar-sesion` si no tienes el rol correcto)
+— ya no hay una clave compartida.
 
 **Fotos de producto**: en el formulario de `/admin/productos` hay un campo
 para subir una imagen (JPG/PNG/WEBP, máx. 5 MB) — se sube a Firebase Storage
@@ -209,7 +227,7 @@ producción apuntando a `https://tudominio.com/api/webhooks/stripe`.
    o la que estén usando).
 4. Antes de darle "Deploy", en **"Environment Variables"** agrega **todas**
    las variables que tienes en tu `.env` — las de Firebase (cliente y
-   admin), Stripe, y `ADMIN_API_KEY`.
+   admin) y Stripe.
 5. Dale **"Deploy"**.
 
 Con Vercel conectado a GitHub, cada `git push` a la rama conectada
@@ -227,7 +245,11 @@ src/
     globals.css           # tokens de marca (colores, tipografías) + Tailwind
     page.tsx               # landing / home
     catalogo/page.tsx      # catálogo con filtro por categoría (?categoria=slug)
-    admin/productos/page.tsx # panel simple para administrar productos
+    admin/productos/page.tsx # panel simple para administrar productos (login con rol)
+    cuenta/
+      page.tsx                 # perfil + historial de pedidos del cliente
+      registro/page.tsx        # alta de cuenta cliente
+      iniciar-sesion/page.tsx  # login (clientes y staff)
     pedido/
       exito/page.tsx        # a donde Stripe redirige tras un pago aprobado
       pendiente/page.tsx    # a donde redirige con una ficha OXXO sin pagar todavía
@@ -251,7 +273,7 @@ src/
     firebase-admin.ts   # cliente de Firebase Admin (lazy, solo en servidor)
     products.ts          # lecturas de Firestore vía SDK de cliente
     types.ts               # tipos compartidos (Category, Product, ...)
-    admin-auth.ts            # verifica la clave del panel de administración
+    auth-server.ts           # verifica el token de Firebase Auth y el rol (server-side)
     stripe.ts                  # config de Stripe (lazy)
     checkout.ts                  # resuelve/valida el carrito contra Firestore
     orders.ts                      # marca pedidos pagados/fallidos (idempotente)
@@ -293,11 +315,14 @@ src/
   crear la sesión de pago (`/api/checkout/stripe`), nunca se confía en el
   precio que mande el navegador — evita que alguien manipule el precio
   antes de pagar.
-- **El panel de administración usa una sola clave compartida**
-  (`ADMIN_API_KEY`), no cuentas de usuario individuales — suficiente para
-  una sola persona administrando el catálogo; si más adelante varias
-  personas necesitan acceso con permisos distintos, ahí sí conviene un
-  sistema de login real.
+- **El rol vive en un custom claim de Firebase Auth, no en un documento de
+  Firestore que el cliente pudiera leer/editar.** Un custom claim lo firma
+  Firebase y solo se puede poner desde el servidor (Admin SDK) — así
+  "soy admin" nunca es algo que el navegador pueda inventarse.
+- **Los pedidos de invitado (sin cuenta) siguen funcionando.** Vincular un
+  pedido a una cuenta (`userId` en el documento) es opcional: si el cliente
+  no inició sesión al pagar, el pedido simplemente no aparece en ningún
+  historial, pero sigue siendo rastreable por su ID (`/rastreo`).
 
 ## Lo que falta (próximos pasos)
 
@@ -312,5 +337,3 @@ src/
    `comingSoon` de esa categoría.
 3. **Correos automáticos** — Stripe ya manda un recibo de pago, pero avisos
    propios de Movimax (confirmación de envío, etc.) no están hechos.
-4. **Cuentas de cliente** (login, historial de pedidos) — no implementado
-   todavía, no era parte de este alcance inicial.

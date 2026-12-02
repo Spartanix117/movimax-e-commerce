@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { getAdminAuth } from "@/lib/firebase-admin";
 import type { UserRole } from "@/lib/types";
 
@@ -29,4 +30,22 @@ export async function getAuthenticatedUser(req: NextRequest): Promise<Authentica
   } catch {
     return null;
   }
+}
+
+// Shared guard for the /api/admin/* routes: verifies the token and checks
+// the role in one call. Returns the user on success, or a ready-to-return
+// NextResponse (401/403) on failure — callers just do
+// `const auth = await requireRole(req, [...]); if (auth instanceof NextResponse) return auth;`
+export async function requireRole(
+  req: NextRequest,
+  allowed: UserRole[]
+): Promise<AuthenticatedUser | NextResponse> {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  }
+  if (!allowed.includes(user.role)) {
+    return NextResponse.json({ error: "No tienes permiso para hacer esto." }, { status: 403 });
+  }
+  return user;
 }

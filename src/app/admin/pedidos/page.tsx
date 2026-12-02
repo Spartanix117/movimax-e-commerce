@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { formatPrice } from '@/lib/format'
 import type { FulfillmentStatus, OrderItem } from '@/lib/types'
 import { AdminNav } from '@/components/admin/AdminNav'
+import { useAdminGuard } from '@/components/admin/useAdminGuard'
 
 type Order = {
   id: string
@@ -40,9 +41,7 @@ const inputClass =
 const labelClass = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500'
 
 export default function AdminPedidosPage() {
-  const [adminKey, setAdminKey] = useState('')
-  const [unlocked, setUnlocked] = useState(false)
-  const [keyInput, setKeyInput] = useState('')
+  const { ready, name, signOut, authFetch } = useAdminGuard()
 
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
@@ -50,13 +49,9 @@ export default function AdminPedidosPage() {
   const [savingId, setSavingId] = useState<string | null>(null)
   const [error, setError] = useState('')
 
-  function authHeaders() {
-    return { 'Content-Type': 'application/json', 'x-admin-key': adminKey }
-  }
-
   async function loadAll() {
     setLoading(true)
-    const res = await fetch('/api/admin/orders', { headers: authHeaders() })
+    const res = await authFetch('/api/admin/orders')
     const data = await res.json()
     const list: Order[] = Array.isArray(data) ? data : []
     setOrders(list)
@@ -77,15 +72,9 @@ export default function AdminPedidosPage() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (unlocked) loadAll()
+    if (ready) loadAll()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unlocked])
-
-  function handleUnlock(e: React.FormEvent) {
-    e.preventDefault()
-    setAdminKey(keyInput)
-    setUnlocked(true)
-  }
+  }, [ready])
 
   async function handleSave(orderId: string) {
     const draft = drafts[orderId]
@@ -93,9 +82,8 @@ export default function AdminPedidosPage() {
     setSavingId(orderId)
     setError('')
 
-    const res = await fetch(`/api/admin/orders/${orderId}`, {
+    const res = await authFetch(`/api/admin/orders/${orderId}`, {
       method: 'PUT',
-      headers: authHeaders(),
       body: JSON.stringify(draft),
     })
 
@@ -110,38 +98,17 @@ export default function AdminPedidosPage() {
     loadAll()
   }
 
-  if (!unlocked) {
+  if (!ready) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-5">
-        <form
-          onSubmit={handleUnlock}
-          className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm"
-        >
-          <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
-            Movimax Admin
-          </span>
-          <h1 className="mt-1.5 text-2xl font-extrabold text-zinc-900">Acceso de administrador</h1>
-          <label className={`${labelClass} mt-6`}>Clave de administrador</label>
-          <input
-            type="password"
-            className={inputClass}
-            value={keyInput}
-            onChange={(e) => setKeyInput(e.target.value)}
-          />
-          <button
-            type="submit"
-            className="mt-5 w-full rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
-          >
-            Entrar
-          </button>
-        </form>
+        <p className="text-zinc-500">Cargando...</p>
       </main>
     )
   }
 
   return (
     <div className="min-h-screen bg-zinc-50">
-      <AdminNav />
+      <AdminNav name={name} signOut={signOut} />
       <main className="mx-auto max-w-5xl px-6 py-10 sm:px-8">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
           Órdenes

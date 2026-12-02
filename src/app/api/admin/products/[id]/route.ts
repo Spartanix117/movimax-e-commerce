@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
-import { isAuthorized } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/auth-server";
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!process.env.ADMIN_API_KEY) {
-    return NextResponse.json({ error: "ADMIN_API_KEY no está configurada." }, { status: 500 });
-  }
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  }
+  const auth = await requireRole(req, ["admin"]);
+  if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
 
@@ -74,12 +70,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!process.env.ADMIN_API_KEY) {
-    return NextResponse.json({ error: "ADMIN_API_KEY no está configurada." }, { status: 500 });
-  }
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  }
+  const auth = await requireRole(req, ["admin"]);
+  if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
 

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminBucket } from "@/lib/firebase-admin";
-import { isAuthorized } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/auth-server";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -12,12 +12,10 @@ const EXTENSION_BY_MIME: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  if (!process.env.ADMIN_API_KEY) {
-    return NextResponse.json({ error: "ADMIN_API_KEY no está configurada." }, { status: 500 });
-  }
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  }
+  // Only relevant to editing products, so admin-only like the rest of the
+  // catalog-mutating routes.
+  const auth = await requireRole(req, ["admin"]);
+  if (auth instanceof NextResponse) return auth;
 
   let bucket;
   try {

@@ -4,6 +4,7 @@ import { getAdminDb } from "@/lib/firebase-admin";
 import { getStripe, describeStripeError } from "@/lib/stripe";
 import { resolveLineItems, type CheckoutRequestItem } from "@/lib/checkout";
 import { getRequestOrigin } from "@/lib/http";
+import { getAuthenticatedUser } from "@/lib/auth-server";
 
 export async function POST(req: NextRequest) {
   let stripe;
@@ -39,6 +40,12 @@ export async function POST(req: NextRequest) {
   const totalCents = lineItems.reduce((sum, i) => sum + i.product.priceCents * i.quantity, 0);
   const origin = getRequestOrigin(req);
 
+  // Guest checkout stays supported — a customer who isn't signed in just
+  // gets an order with no userId, reachable only by its id (see
+  // /api/orders/[id]/track). Signed-in customers get it linked to their
+  // account so it shows up in their order history (/api/account/orders).
+  const authedUser = await getAuthenticatedUser(req);
+
   // Recorded as "pending" now — the webhook is what actually confirms
   // payment, especially for an OXXO ticket that can be paid days later.
   const order = await adminDb.collection("orders").add({
@@ -52,6 +59,7 @@ export async function POST(req: NextRequest) {
       quantity,
     })),
     createdAt: FieldValue.serverTimestamp(),
+    ...(authedUser ? { userId: authedUser.uid } : {}),
   });
 
   try {

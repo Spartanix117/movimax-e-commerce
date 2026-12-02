@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCart } from "./CartContext";
+import { useAuth } from "@/components/auth/AuthContext";
 import { formatPrice } from "@/lib/format";
 import { STORE_WHATSAPP } from "@/lib/constants";
 import { CardIcon, CloseIcon, MinusIcon, PlusIcon, WhatsAppIcon } from "@/components/icons";
@@ -25,6 +26,7 @@ function buildWhatsAppQuestionUrl(
 
 export function CartDrawer() {
   const { items, isOpen, close, removeItem, setQuantity, subtotalCents } = useCart();
+  const { firebaseUser } = useAuth();
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,9 +34,15 @@ export function CartDrawer() {
     setError(null);
     setIsRedirecting(true);
     try {
+      // Optional — a guest can still check out, this just lets a signed-in
+      // customer see the order later in /cuenta.
+      const headers: HeadersInit = { "Content-Type": "application/json" };
+      if (firebaseUser) {
+        headers["Authorization"] = `Bearer ${await firebaseUser.getIdToken()}`;
+      }
       const res = await fetch("/api/checkout/stripe", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
         }),

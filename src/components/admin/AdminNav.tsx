@@ -8,7 +8,7 @@ const LINKS = [
   { href: '/admin/pedidos', label: 'Pedidos' },
 ]
 
-export function AdminNav() {
+export function AdminNav({ name, signOut }: { name?: string; signOut?: () => Promise<void> }) {
   const pathname = usePathname()
 
   return (
@@ -21,7 +21,7 @@ export function AdminNav() {
           </span>
         </Link>
 
-        <nav className="flex gap-5">
+        <nav className="flex items-center gap-5">
           {LINKS.map((link) => (
             <Link
               key={link.href}
@@ -33,6 +33,17 @@ export function AdminNav() {
               {link.label}
             </Link>
           ))}
+          {signOut && (
+            <>
+              {name && <span className="text-sm text-zinc-400">{name}</span>}
+              <button
+                onClick={() => signOut()}
+                className="text-sm font-semibold text-zinc-400 transition hover:text-white"
+              >
+                Cerrar sesión
+              </button>
+            </>
+          )}
         </nav>
       </div>
     </header>

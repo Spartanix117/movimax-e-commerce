@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
-import { isAuthorized } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/auth-server";
 
 export async function GET(req: NextRequest) {
-  if (!process.env.ADMIN_API_KEY) {
-    return NextResponse.json({ error: "ADMIN_API_KEY no está configurada." }, { status: 500 });
-  }
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  }
+  const auth = await requireRole(req, ["admin", "vendedor"]);
+  if (auth instanceof NextResponse) return auth;
 
   try {
     // Pending/failed orders have no createdAt-independent reason to sort

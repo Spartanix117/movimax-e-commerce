@@ -1,22 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
-import { isAuthorized } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/auth-server";
 import type { UserRole } from "@/lib/types";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VALID_ROLES: UserRole[] = ["admin", "vendedor", "cliente"];
 
-// Protected with ADMIN_API_KEY rather than the new Firebase-Auth role
-// system on purpose — this is how the very first admin account gets
-// created, and the admin panels haven't migrated off the shared key yet
-// (that migration is a deliberate later step, not done alongside this one).
+// Admin-only — creating the very first admin account still goes through
+// scripts/create-user.ts (direct Admin SDK, no HTTP route needed since no
+// admin exists yet to call this one through).
 export async function POST(req: NextRequest) {
-  if (!process.env.ADMIN_API_KEY) {
-    return NextResponse.json({ error: "ADMIN_API_KEY no está configurada." }, { status: 500 });
-  }
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  }
+  const auth = await requireRole(req, ["admin"]);
+  if (auth instanceof NextResponse) return auth;
 
   let adminAuth;
   let adminDb;

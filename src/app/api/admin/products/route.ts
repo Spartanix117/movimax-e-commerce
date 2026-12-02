@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
-import { isAuthorized } from "@/lib/admin-auth";
+import { requireRole } from "@/lib/auth-server";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -20,12 +20,10 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 export async function POST(req: NextRequest) {
-  if (!process.env.ADMIN_API_KEY) {
-    return NextResponse.json({ error: "ADMIN_API_KEY no está configurada." }, { status: 500 });
-  }
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  }
+  // Creating/editing products is admin-only — a vendedor can only view the
+  // catalog (see GET below), never change it.
+  const auth = await requireRole(req, ["admin"]);
+  if (auth instanceof NextResponse) return auth;
 
   let adminDb;
   try {
@@ -113,12 +111,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  if (!process.env.ADMIN_API_KEY) {
-    return NextResponse.json({ error: "ADMIN_API_KEY no está configurada." }, { status: 500 });
-  }
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  }
+  // Read-only for vendedor too — it needs to see stock/catalog, just not
+  // change it.
+  const auth = await requireRole(req, ["admin", "vendedor"]);
+  if (auth instanceof NextResponse) return auth;
 
   try {
     const snapshot = await getAdminDb().collection("products").get();
