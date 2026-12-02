@@ -7,6 +7,7 @@ import { useAuth } from '@/components/auth/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { formatPrice } from '@/lib/format'
+import { BoxIcon, TruckIcon } from '@/components/icons'
 import type { FulfillmentStatus, UserRole } from '@/lib/types'
 
 const ROLE_LABEL: Record<UserRole, string> = {
@@ -41,18 +42,47 @@ type AccountOrder = {
   fulfillmentStatus: FulfillmentStatus | null
 }
 
+function QuickLinkCard({
+  href,
+  icon: Icon,
+  title,
+  description,
+}: {
+  href: string
+  icon: (props: { className?: string }) => React.JSX.Element
+  title: string
+  description: string
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex items-start gap-3.5 rounded-2xl border border-line bg-paper-raised p-4.5 transition hover:-translate-y-0.5 hover:shadow-lg"
+    >
+      <span className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-[10px] bg-purple-soft text-accent">
+        <Icon className="h-4.5 w-4.5" />
+      </span>
+      <span>
+        <span className="block text-sm font-semibold text-ink">{title}</span>
+        <span className="block text-xs text-ink-muted">{description}</span>
+      </span>
+    </Link>
+  )
+}
+
 export default function CuentaPage() {
   const router = useRouter()
   const { firebaseUser, role, name, loading, signOut } = useAuth()
   const [orders, setOrders] = useState<AccountOrder[]>([])
   const [ordersLoading, setOrdersLoading] = useState(true)
+  const isStaff = role === 'admin' || role === 'vendedor'
 
   useEffect(() => {
     if (!loading && !firebaseUser) router.replace('/cuenta/iniciar-sesion')
   }, [loading, firebaseUser, router])
 
   useEffect(() => {
-    if (!firebaseUser) return
+    // Staff accounts don't have personal orders — skip the fetch entirely.
+    if (!firebaseUser || isStaff) return
     let cancelled = false
     firebaseUser
       .getIdToken()
@@ -67,13 +97,13 @@ export default function CuentaPage() {
     return () => {
       cancelled = true
     }
-  }, [firebaseUser])
+  }, [firebaseUser, isStaff])
 
   if (loading || !firebaseUser) {
     return (
       <>
         <Header />
-        <main className="mx-auto w-full max-w-sm flex-1 px-5 py-14 sm:px-8">
+        <main className="mx-auto w-full max-w-md flex-1 px-5 py-14 sm:px-8">
           <p className="text-ink-muted">Cargando...</p>
         </main>
         <Footer />
@@ -84,7 +114,7 @@ export default function CuentaPage() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-sm flex-1 px-5 py-14 sm:px-8">
+      <main className="mx-auto w-full max-w-md flex-1 px-5 py-14 sm:px-8">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
           Mi cuenta
         </span>
@@ -96,51 +126,83 @@ export default function CuentaPage() {
           </span>
         )}
 
-        <div className="mt-8 flex flex-col gap-3">
-          <Link
-            href="/rastreo"
-            className="rounded-xl border border-line px-5 py-3 text-center text-sm font-semibold text-ink transition hover:border-ink-muted"
-          >
-            Rastrear un pedido
-          </Link>
-          <button
-            onClick={() => signOut()}
-            className="rounded-xl border border-line px-5 py-3 text-sm font-semibold text-red-600 transition hover:border-red-300"
-          >
-            Cerrar sesión
-          </button>
-        </div>
-
-        <h2 className="mt-10 mb-4 font-display text-xl font-bold">Mis pedidos</h2>
-        {ordersLoading ? (
-          <p className="text-sm text-ink-muted">Cargando...</p>
-        ) : orders.length === 0 ? (
-          <p className="text-sm text-ink-muted">Todavía no tienes pedidos.</p>
+        {isStaff ? (
+          <div className="mt-8 flex flex-col gap-3">
+            <h2 className="font-display text-lg font-bold">Accesos rápidos</h2>
+            <QuickLinkCard
+              href="/admin/pedidos"
+              icon={TruckIcon}
+              title="Pedidos"
+              description="Actualiza estatus de envío y número de rastreo"
+            />
+            <QuickLinkCard
+              href="/admin/productos"
+              icon={BoxIcon}
+              title={role === 'admin' ? 'Productos' : 'Catálogo'}
+              description={
+                role === 'admin'
+                  ? 'Agrega, edita o borra productos del catálogo'
+                  : 'Consulta el catálogo y el stock disponible'
+              }
+            />
+            <button
+              onClick={() => signOut()}
+              className="mt-2 rounded-xl border border-line px-5 py-3 text-sm font-semibold text-red-600 transition hover:border-red-300"
+            >
+              Cerrar sesión
+            </button>
+          </div>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {orders.map((order) => (
-              <li key={order.id} className="rounded-xl border border-line bg-paper-raised p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs text-ink-muted">{order.id}</span>
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[order.status]}`}>
-                    {order.status === 'paid' && order.fulfillmentStatus
-                      ? FULFILLMENT_LABEL[order.fulfillmentStatus]
-                      : STATUS_LABEL[order.status]}
-                  </span>
-                </div>
-                <ul className="mt-2 list-inside list-disc text-xs text-ink-muted">
-                  {order.items.map((item, i) => (
-                    <li key={i}>
-                      {item.quantity}× {item.name}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2 font-mono text-sm font-bold text-accent tabular-nums">
-                  {formatPrice(order.totalCents)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <>
+            <div className="mt-8 flex flex-col gap-3">
+              <QuickLinkCard
+                href="/rastreo"
+                icon={TruckIcon}
+                title="Rastrear un pedido"
+                description="Consulta el estatus de envío con tu número de pedido"
+              />
+              <button
+                onClick={() => signOut()}
+                className="rounded-xl border border-line px-5 py-3 text-sm font-semibold text-red-600 transition hover:border-red-300"
+              >
+                Cerrar sesión
+              </button>
+            </div>
+
+            <h2 className="mt-10 mb-4 font-display text-xl font-bold">Mis pedidos</h2>
+            {ordersLoading ? (
+              <p className="text-sm text-ink-muted">Cargando...</p>
+            ) : orders.length === 0 ? (
+              <p className="text-sm text-ink-muted">Todavía no tienes pedidos.</p>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {orders.map((order) => (
+                  <li key={order.id} className="rounded-2xl border border-line bg-paper-raised p-4.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs text-ink-muted">{order.id}</span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[order.status]}`}
+                      >
+                        {order.status === 'paid' && order.fulfillmentStatus
+                          ? FULFILLMENT_LABEL[order.fulfillmentStatus]
+                          : STATUS_LABEL[order.status]}
+                      </span>
+                    </div>
+                    <ul className="mt-2 list-inside list-disc text-xs text-ink-muted">
+                      {order.items.map((item, i) => (
+                        <li key={i}>
+                          {item.quantity}× {item.name}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 font-mono text-sm font-bold text-accent tabular-nums">
+                      {formatPrice(order.totalCents)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </main>
       <Footer />
