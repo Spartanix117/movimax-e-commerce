@@ -7,26 +7,28 @@
   --ink: #1d1730;
   --ink-muted: #69627e;
   --line: #e6e1d8;
-  --accent: #4a2a8f;
-  --purple-soft: #efe9f9;
+  --accent: #5b21b6;
+  --purple-soft: #ede3fb;
   --success: #2f7d5c;
   --success-soft: #e3efe8;
 
   /* fixed brand chrome — same in light and dark, like the logo itself */
-  --brand: #4a2a8f;
-  --gold: #e8a93d;
-  --gold-ink: #2a1660;
+  --brand: #6d28d9;
+  --brand-2: #4c1d95;
+  --gold: #fbbf24;
+  --gold-ink: #241b3d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #15101f;
-    --paper-raised: #1e1730;
-    --ink: #ede9f5;
-    --ink-muted: #a79fbd;
-    --line: #332a4a;
+    /* a dark plum, not a near-black — "no sea negro" */
+    --paper: #241b3d;
+    --paper-raised: #2f2350;
+    --ink: #f1e9ff;
+    --ink-muted: #bca9e0;
+    --line: #3d2d63;
     --accent: #c9aeff;
-    --purple-soft: #241c3b;
+    --purple-soft: #352750;
     --success: #4faf85;
     --success-soft: #152420;
   }
@@ -44,6 +46,7 @@
   --color-success-soft: var(--success-soft);
 
   --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
   --color-gold: var(--gold);
   --color-gold-ink: var(--gold-ink);
 
@@ -54,4 +57,11 @@
 
 body {
   font-family: var(--font-sans);
+}
+
+/* The vivid brand gradient, for header/footer/hero chrome — content areas
+   (catalog, cart, account) stay on the plain --paper surface so long pages
+   of products/text stay easy to read. */
+.brand-gradient {
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
 }

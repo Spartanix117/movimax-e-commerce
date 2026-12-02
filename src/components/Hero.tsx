@@ -36,7 +36,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-[18px] bg-brand p-7 text-white shadow-xl">
+        <div className="brand-gradient relative overflow-hidden rounded-[18px] p-7 text-white shadow-xl">
           <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#C6B6E8]">
             Cobertura Movimax
           </span>

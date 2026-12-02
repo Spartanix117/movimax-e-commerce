@@ -19,7 +19,7 @@ export function Header() {
 
   return (
     <header
-      className="sticky z-40 border-b border-white/10 bg-brand/95 backdrop-blur"
+      className="brand-gradient sticky z-40 border-b border-white/10 backdrop-blur"
       style={{ top: "env(safe-area-inset-top, 0px)" }}
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">

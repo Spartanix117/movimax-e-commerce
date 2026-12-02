@@ -4,7 +4,7 @@ import { STORE_CITY, STORE_TAGLINE, STORE_WHATSAPP } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer id="contacto" className="bg-brand text-[#EFE7FA]">
+    <footer id="contacto" className="brand-gradient text-[#EFE7FA]">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-5 py-11 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
           <Link href="/" className="flex items-center gap-2.5">
