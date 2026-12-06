@@ -16,6 +16,19 @@ type Order = {
   trackingNumber?: string
 }
 
+// What GET /api/admin/orders returns to a vendedor instead — Movimax ships
+// everything centrally, so this is read-only: only their own items/subtotal
+// out of each order, never another vendedor's items or the customer's info.
+type SellerOrderRow = {
+  id: string
+  status: 'pending' | 'paid' | 'failed'
+  fulfillmentStatus?: FulfillmentStatus
+  trackingCarrier?: string
+  trackingNumber?: string
+  items: OrderItem[]
+  sellerSubtotalCents: number
+}
+
 type DraftByOrderId = Record<string, { fulfillmentStatus: FulfillmentStatus; trackingCarrier: string; trackingNumber: string }>
 
 const STATUS_LABEL: Record<Order['status'], string> = {
@@ -44,6 +57,7 @@ export default function AdminPedidosPage() {
   const { ready, role, name, signOut, authFetch } = useAdminGuard()
 
   const [orders, setOrders] = useState<Order[]>([])
+  const [sellerOrders, setSellerOrders] = useState<SellerOrderRow[]>([])
   const [loading, setLoading] = useState(true)
   const [drafts, setDrafts] = useState<DraftByOrderId>({})
   const [savingId, setSavingId] = useState<string | null>(null)
@@ -53,20 +67,26 @@ export default function AdminPedidosPage() {
     setLoading(true)
     const res = await authFetch('/api/admin/orders')
     const data = await res.json()
-    const list: Order[] = Array.isArray(data) ? data : []
-    setOrders(list)
-    setDrafts(
-      Object.fromEntries(
-        list.map((o) => [
-          o.id,
-          {
-            fulfillmentStatus: o.fulfillmentStatus ?? 'preparando',
-            trackingCarrier: o.trackingCarrier ?? '',
-            trackingNumber: o.trackingNumber ?? '',
-          },
-        ])
+    const list = Array.isArray(data) ? data : []
+
+    if (role === 'admin') {
+      const adminList = list as Order[]
+      setOrders(adminList)
+      setDrafts(
+        Object.fromEntries(
+          adminList.map((o) => [
+            o.id,
+            {
+              fulfillmentStatus: o.fulfillmentStatus ?? 'preparando',
+              trackingCarrier: o.trackingCarrier ?? '',
+              trackingNumber: o.trackingNumber ?? '',
+            },
+          ])
+        )
       )
-    )
+    } else {
+      setSellerOrders(list as SellerOrderRow[])
+    }
     setLoading(false)
   }
 
@@ -113,11 +133,61 @@ export default function AdminPedidosPage() {
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
           Órdenes
         </span>
-        <h1 className="mt-1.5 text-3xl font-extrabold text-zinc-900">Pedidos</h1>
+        <h1 className="mt-1.5 text-3xl font-extrabold text-zinc-900">
+          {role === 'admin' ? 'Pedidos' : 'Tus ventas'}
+        </h1>
+        {role === 'vendedor' && (
+          <p className="mt-1.5 text-sm text-zinc-500">
+            Solo lectura — Movimax empaca y envía todo de forma centralizada.
+          </p>
+        )}
 
         {error && <p className="mt-4 text-sm font-medium text-red-600">{error}</p>}
 
-        {loading ? (
+        {role === 'vendedor' ? (
+          loading ? (
+            <p className="mt-7 text-zinc-500">Cargando...</p>
+          ) : sellerOrders.length === 0 ? (
+            <p className="mt-7 text-zinc-500">Todavía no se ha vendido ninguno de tus productos.</p>
+          ) : (
+            <div className="mt-7 flex flex-col gap-4">
+              {sellerOrders.map((order) => (
+                <div key={order.id} className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs text-zinc-500">{order.id}</span>
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[order.status]}`}>
+                        {STATUS_LABEL[order.status]}
+                      </span>
+                      {order.fulfillmentStatus && (
+                        <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-700">
+                          {FULFILLMENT_LABEL[order.fulfillmentStatus]}
+                        </span>
+                      )}
+                    </div>
+                    <span className="font-mono text-lg font-bold text-zinc-900 tabular-nums">
+                      {formatPrice(order.sellerSubtotalCents)}
+                    </span>
+                  </div>
+
+                  <ul className="list-inside list-disc text-sm text-zinc-500">
+                    {order.items.map((item, i) => (
+                      <li key={i}>
+                        {item.quantity}× {item.name}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {order.trackingNumber && (
+                    <p className="mt-3 border-t border-zinc-100 pt-3 text-xs text-zinc-500">
+                      {order.trackingCarrier || 'Guía'}: {order.trackingNumber}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )
+        ) : loading ? (
           <p className="mt-7 text-zinc-500">Cargando...</p>
         ) : orders.length === 0 ? (
           <p className="mt-7 text-zinc-500">Todavía no hay pedidos.</p>

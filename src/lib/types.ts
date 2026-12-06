@@ -30,6 +30,12 @@ export type OrderItem = {
     name: string
     priceCents: number
     quantity: number
+    // Snapshot of the product's Product.ownerId at the moment of purchase —
+    // lets a vendedor see which of their own products were sold without
+    // ever exposing another vendedor's items or the customer's info (see
+    // GET /api/admin/orders). Absent for general-catalog (admin-owned)
+    // products, same as Product.ownerId itself.
+    ownerId?: string
 }
 
 // Only set once status is "paid" — an order that hasn't been paid for yet
@@ -52,10 +58,11 @@ export type Order = {
     userId?: string
 }
 
-// "vendedor" only ever manages orders (view + update shipping status) — it
-// has no access to products, pricing, or creating other accounts, which
-// stay admin-only. "cliente" is the self-serve signup role everyone gets
-// by default.
+// "vendedor" manages only their own products (see Product.ownerId) and can
+// see which of those were sold, read-only — Movimax ships everything
+// centrally, so shipping/tracking and creating other accounts stay
+// admin-only. "cliente" is the self-serve signup role everyone gets by
+// default.
 export type UserRole = "admin" | "vendedor" | "cliente"
 
 export type AppUser = {

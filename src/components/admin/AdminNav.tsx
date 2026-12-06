@@ -19,9 +19,13 @@ export function AdminNav({
   role?: UserRole | null
 }) {
   const pathname = usePathname()
-  // The sales dashboard is business-wide — only admin has any use for it,
-  // a vendedor only ever sees their own products/orders.
-  const links = role === 'admin' ? [{ href: '/admin', label: 'Resumen' }, ...STAFF_LINKS] : STAFF_LINKS
+  // The sales dashboard and user/role management are business-wide — only
+  // admin has any use for them, a vendedor only ever sees their own
+  // products/orders.
+  const links =
+    role === 'admin'
+      ? [{ href: '/admin', label: 'Resumen' }, ...STAFF_LINKS, { href: '/admin/usuarios', label: 'Usuarios' }]
+      : STAFF_LINKS
 
   return (
     <header className="border-b border-zinc-800 bg-zinc-900">

@@ -6,8 +6,11 @@ import type { FulfillmentStatus } from "@/lib/types";
 
 const VALID_STATUSES: FulfillmentStatus[] = ["preparando", "enviado", "entregado"];
 
+// Admin-only — Movimax ships everything centrally, so a vendedor never
+// touches shipping status/tracking, even for orders that include their own
+// products (see GET /api/admin/orders for their read-only view of those).
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireRole(req, ["admin", "vendedor"]);
+  const auth = await requireRole(req, ["admin"]);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;

@@ -27,5 +27,12 @@ export function useAdminGuard() {
     return fetch(input, { ...init, headers })
   }
 
-  return { ready: !loading && !!firebaseUser && allowed, role, name, signOut, authFetch }
+  return {
+    ready: !loading && !!firebaseUser && allowed,
+    role,
+    name,
+    uid: firebaseUser?.uid,
+    signOut,
+    authFetch,
+  }
 }

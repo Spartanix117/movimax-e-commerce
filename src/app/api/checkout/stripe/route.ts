@@ -57,6 +57,10 @@ export async function POST(req: NextRequest) {
       name: product.name,
       priceCents: product.priceCents,
       quantity,
+      // Snapshot now — Product.ownerId can change hands or the listing can
+      // be deleted later, but who sold THIS item at THIS price must stay
+      // fixed for the vendedor's own sales history.
+      ...(product.ownerId ? { ownerId: product.ownerId } : {}),
     })),
     createdAt: FieldValue.serverTimestamp(),
     ...(authedUser ? { userId: authedUser.uid } : {}),

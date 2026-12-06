@@ -6,6 +6,33 @@ import type { UserRole } from "@/lib/types";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VALID_ROLES: UserRole[] = ["admin", "vendedor", "cliente"];
 
+// Admin-only — lists every account straight from Firebase Auth (the single
+// source of truth for role/disabled, via custom claims), not Firestore, so
+// there's no risk of the two drifting apart.
+export async function GET(req: NextRequest) {
+  const auth = await requireRole(req, ["admin"]);
+  if (auth instanceof NextResponse) return auth;
+
+  try {
+    const { users } = await getAdminAuth().listUsers(1000);
+    const list = users
+      .map((u) => {
+        const role = u.customClaims?.role;
+        return {
+          uid: u.uid,
+          email: u.email || "",
+          name: u.displayName || "",
+          role: (VALID_ROLES.includes(role as UserRole) ? role : "cliente") as UserRole,
+          disabled: u.disabled,
+        };
+      })
+      .sort((a, b) => a.email.localeCompare(b.email));
+    return NextResponse.json(list);
+  } catch {
+    return NextResponse.json({ error: "No se pudo obtener la lista de usuarios." }, { status: 500 });
+  }
+}
+
 // Admin-only — creating the very first admin account still goes through
 // scripts/create-user.ts (direct Admin SDK, no HTTP route needed since no
 // admin exists yet to call this one through).
