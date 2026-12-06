@@ -15,7 +15,9 @@ const NAV_LINKS = [
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { count, open } = useCart();
-  const { firebaseUser } = useAuth();
+  const { firebaseUser, role, pendingCount } = useAuth();
+  const staffHref = role === "admin" ? "/admin" : role === "vendedor" ? "/admin/productos" : null;
+  const staffLabel = role === "admin" ? "Panel Admin" : "Panel Vendedor";
 
   return (
     <header
@@ -45,6 +47,19 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            {staffHref && (
+              <Link
+                href={staffHref}
+                className="hidden items-center gap-1.5 rounded-lg bg-gold px-3 py-1.5 text-xs font-bold text-gold-ink transition hover:brightness-105 sm:flex"
+              >
+                {staffLabel}
+                {!!pendingCount && (
+                  <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-gold-ink px-1 font-mono text-[10px] font-bold text-gold tabular-nums">
+                    {pendingCount}
+                  </span>
+                )}
+              </Link>
+            )}
             <Link
               href={firebaseUser ? "/cuenta" : "/cuenta/iniciar-sesion"}
               aria-label="Mi cuenta"
@@ -77,6 +92,20 @@ export function Header() {
 
         {menuOpen && (
           <nav className="flex flex-col gap-1 border-t border-white/10 py-3 sm:hidden">
+            {staffHref && (
+              <Link
+                href={staffHref}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-1.5 rounded-lg px-1 py-2.5 text-sm font-bold text-gold"
+              >
+                {staffLabel}
+                {!!pendingCount && (
+                  <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-gold px-1 font-mono text-[10px] font-bold text-gold-ink tabular-nums">
+                    {pendingCount}
+                  </span>
+                )}
+              </Link>
+            )}
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}

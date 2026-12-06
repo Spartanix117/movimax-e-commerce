@@ -7,6 +7,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth'
 import { getFirebaseAuth } from '@/lib/firebase'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { AuthLayout } from '@/components/auth/AuthLayout'
 
 const inputClass =
   'w-full rounded-xl border border-line bg-paper-raised px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
@@ -46,7 +47,10 @@ export default function IniciarSesionPage() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-sm flex-1 px-5 py-14 sm:px-8">
+      <AuthLayout
+        title="Bienvenido de vuelta."
+        subtitle="Entra a tu cuenta para ver tus pedidos, favoritos y más."
+      >
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
           Movimax
         </span>
@@ -91,7 +95,7 @@ export default function IniciarSesionPage() {
             Regístrate
           </Link>
         </p>
-      </main>
+      </AuthLayout>
       <Footer />
     </>
   )

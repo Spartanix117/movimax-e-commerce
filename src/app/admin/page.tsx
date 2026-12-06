@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { formatPrice } from '@/lib/format'
-import { AdminNav } from '@/components/admin/AdminNav'
+import { AdminShell } from '@/components/admin/AdminShell'
 import { useAdminGuard } from '@/components/admin/useAdminGuard'
 
 type DashboardData = {
@@ -70,9 +70,8 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50">
-      <AdminNav name={name} signOut={signOut} role={role} />
-      <main className="mx-auto max-w-5xl px-6 py-10 sm:px-8">
+    <AdminShell name={name} signOut={signOut} role={role}>
+      <div className="mx-auto max-w-5xl">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
           Resumen
         </span>
@@ -113,7 +112,7 @@ export default function AdminDashboardPage() {
             </div>
           </>
         ) : null}
-      </main>
-    </div>
+      </div>
+    </AdminShell>
   )
 }

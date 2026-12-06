@@ -15,6 +15,10 @@ type AuthContextValue = {
   firebaseUser: User | null
   role: UserRole | null
   name: string
+  // Staff-only badge count (paid orders still "preparando" — all of them for
+  // admin, only ones with one of the vendedor's own products for vendedor).
+  // undefined for a cliente, or before the first /api/account/me response.
+  pendingCount: number | undefined
   loading: boolean
   signOut: () => Promise<void>
 }
@@ -25,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
   const [role, setRole] = useState<UserRole | null>(null)
   const [name, setName] = useState('')
+  const [pendingCount, setPendingCount] = useState<number | undefined>(undefined)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -34,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!user) {
         setRole(null)
         setName('')
+        setPendingCount(undefined)
         setLoading(false)
         return
       }
@@ -47,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const data = await res.json()
           setRole(data.role)
           setName(data.name || '')
+          setPendingCount(data.pendingCount)
         }
       } catch {
         // Role stays null — pages that need it treat that as "unknown", not
@@ -59,7 +66,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ firebaseUser, role, name, loading, signOut: () => firebaseSignOut(getFirebaseAuth()) }}
+      value={{
+        firebaseUser,
+        role,
+        name,
+        pendingCount,
+        loading,
+        signOut: () => firebaseSignOut(getFirebaseAuth()),
+      }}
     >
       {children}
     </AuthContext.Provider>

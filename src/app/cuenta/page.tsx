@@ -71,7 +71,7 @@ function QuickLinkCard({
 
 export default function CuentaPage() {
   const router = useRouter()
-  const { firebaseUser, role, name, loading, signOut } = useAuth()
+  const { firebaseUser, role, name, pendingCount, loading, signOut } = useAuth()
   const [orders, setOrders] = useState<AccountOrder[]>([])
   const [ordersLoading, setOrdersLoading] = useState(true)
   const isStaff = role === 'admin' || role === 'vendedor'
@@ -124,6 +124,18 @@ export default function CuentaPage() {
           <span className="mt-3 inline-block rounded-full bg-purple-soft px-3 py-1 text-xs font-semibold text-accent">
             {ROLE_LABEL[role]}
           </span>
+        )}
+
+        {isStaff && typeof pendingCount === 'number' && (
+          <p className="mt-4 rounded-xl bg-purple-soft px-4 py-3 text-sm font-medium text-accent">
+            {pendingCount > 0
+              ? role === 'admin'
+                ? `Tienes ${pendingCount} pedido${pendingCount === 1 ? '' : 's'} por preparar.`
+                : `${pendingCount} de tus ${pendingCount === 1 ? 'ventas sigue' : 'ventas siguen'} en preparación.`
+              : role === 'admin'
+                ? 'No hay pedidos pendientes por preparar ahora mismo.'
+                : 'Ninguna de tus ventas está en preparación ahora mismo.'}
+          </p>
         )}
 
         {isStaff ? (
