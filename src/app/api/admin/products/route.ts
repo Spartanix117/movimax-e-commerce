@@ -21,7 +21,7 @@ function isNonEmptyString(value: unknown): value is string {
 
 export async function POST(req: NextRequest) {
   // A vendedor can create products too, but only ever manages their own —
-  // see the forced ownerId below and the GET filter.
+  // see the forced ownerId below and checkOwnership in [id]/route.ts.
   const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
@@ -116,22 +116,43 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  // Admin sees the whole catalog; a vendedor sees only their own products —
-  // this is their product-management view, not a browse-everything catalog.
+  // The catalog is shared — every vendedor sees the SAME full list (same as
+  // admin), including the general catalog and every other vendedor's
+  // products. What stays exclusive to each vendedor is editing/deleting
+  // (enforced in [id]/route.ts's checkOwnership, not here) — this is a
+  // browse-everything view, not a per-vendedor silo.
   const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
   try {
     const adminDb = getAdminDb();
-    const snapshot =
-      auth.role === "vendedor"
-        ? await adminDb.collection("products").where("ownerId", "==", auth.uid).get()
-        : await adminDb.collection("products").get();
+    const snapshot = await adminDb.collection("products").get();
     // doc.data() alone omits the Firestore document id — the admin UI needs
     // it (as React key, and as the id in PUT/DELETE /api/admin/products/[id])
     // and no product field stores it, so it must come from doc.id here.
-    const products = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-    return NextResponse.json(products);
+    const products = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as (Record<string, unknown> & {
+      id: string;
+      ownerId?: string;
+    })[];
+
+    // Resolve each distinct ownerId to a display name once, instead of per
+    // product, so the UI can show "de quién" is each listing instead of a
+    // raw uid.
+    const ownerIds = Array.from(new Set(products.map((p) => p.ownerId).filter((id): id is string => !!id)));
+    const ownerNames: Record<string, string> = {};
+    if (ownerIds.length > 0) {
+      const ownerDocs = await Promise.all(ownerIds.map((id) => adminDb.collection("users").doc(id).get()));
+      ownerDocs.forEach((doc, i) => {
+        ownerNames[ownerIds[i]] = (doc.data()?.name as string) || "Vendedor";
+      });
+    }
+
+    const enriched = products.map((p) => ({
+      ...p,
+      ownerName: p.ownerId ? ownerNames[p.ownerId] ?? "Vendedor" : null,
+    }));
+
+    return NextResponse.json(enriched);
   } catch {
     return NextResponse.json({ error: "No se pudo obtener la lista de productos." }, { status: 500 });
   }

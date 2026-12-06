@@ -113,16 +113,17 @@ El sitio tiene tres roles (`src/lib/types.ts`, tipo `UserRole`):
 - **cliente** — se registra solo desde `/cuenta/registro`. Puede ver su
   historial de pedidos en `/cuenta`.
 - **vendedor** — solo lo crea un admin (ver abajo). En `/admin/productos`
-  solo ve y administra **sus propios** productos (los que él mismo dio de
-  alta) — crear, editar, borrar y subir foto, igual que un admin, pero
-  acotado a su propia tienda dentro del catálogo (campo `ownerId` en el
-  producto, forzado del lado del servidor — un vendedor no puede tocar
-  productos de otro ni del catálogo general). En `/admin/pedidos` ve, de
-  solo lectura, cuáles de sus propios productos se vendieron y en qué
-  estatus de envío van — nunca los artículos de otro vendedor ni los datos
-  del cliente, y nunca puede editar el envío: Movimax empaca y envía todo
-  de forma centralizada, así que actualizar estatus/guía es exclusivo de
-  admin.
+  **ve el catálogo completo** (el de admin y el de cualquier otro
+  vendedor — es un catálogo compartido, no silos separados), pero solo
+  puede crear/editar/borrar/subir foto de **los productos que él mismo dio
+  de alta** (campo `ownerId` en el producto, forzado y verificado del lado
+  del servidor — un vendedor puede ver pero nunca tocar productos de otro
+  ni del catálogo general; la tabla marca de quién es cada uno). En
+  `/admin/pedidos` ve, de solo lectura, cuáles de sus propios productos se
+  vendieron y en qué estatus de envío van — nunca los artículos de otro
+  vendedor ni los datos del cliente, y nunca puede editar el envío:
+  Movimax empaca y envía todo de forma centralizada, así que actualizar
+  estatus/guía es exclusivo de admin.
 - **admin** — acceso completo a todo el catálogo (el suyo y el de
   cualquier vendedor) y a todos los pedidos (incluyendo actualizar estatus
   de envío/guía), un **resumen de ventas** en `/admin` (ventas de

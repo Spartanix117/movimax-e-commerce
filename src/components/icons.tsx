@@ -60,9 +60,16 @@ export function WhatsAppIcon({ className }: IconProps) {
 
 export function TruckIcon({ className }: IconProps) {
   return (
-    <svg className={className} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <rect x="1.5" y="6" width="12" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M13.5 9l4.5-2.3v7L13.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    <svg className={className} viewBox="0 0 22 16" fill="none" aria-hidden="true">
+      <rect x="1" y="3" width="10" height="6.5" rx="0.8" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M11 9.5V5.5h3l2.5 2.5v1.5Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <circle cx="5" cy="11.6" r="1.8" stroke="currentColor" strokeWidth="1.3" />
+      <circle cx="14.3" cy="11.6" r="1.8" stroke="currentColor" strokeWidth="1.3" />
     </svg>
   );
 }
@@ -82,9 +89,9 @@ export function ShieldIcon({ className }: IconProps) {
 
 export function BoxIcon({ className }: IconProps) {
   return (
-    <svg className={className} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <rect x="1.5" y="5" width="17" height="10.5" rx="1.6" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M1.5 8.3h17" stroke="currentColor" strokeWidth="1.3" />
+    <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M9 1 1.8 4.7v8.6L9 17l7.2-3.7V4.7Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M1.8 4.7 9 8.4l7.2-3.7M9 8.4V17" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
     </svg>
   );
 }

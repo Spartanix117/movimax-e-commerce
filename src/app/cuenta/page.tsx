@@ -47,38 +47,70 @@ function QuickLinkCard({
   icon: Icon,
   title,
   description,
+  stat,
 }: {
   href: string
   icon: (props: { className?: string }) => React.JSX.Element
   title: string
   description: string
+  stat?: string
 }) {
   return (
     <Link
       href={href}
-      className="flex items-start gap-3.5 rounded-2xl border border-line bg-paper-raised p-4.5 transition hover:-translate-y-0.5 hover:shadow-lg"
+      className="flex items-center gap-3.5 rounded-2xl border border-line bg-paper-raised p-4.5 transition hover:-translate-y-0.5 hover:shadow-lg"
     >
       <span className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-[10px] bg-purple-soft text-accent">
         <Icon className="h-4.5 w-4.5" />
       </span>
-      <span>
+      <span className="flex-1">
         <span className="block text-sm font-semibold text-ink">{title}</span>
         <span className="block text-xs text-ink-muted">{description}</span>
       </span>
+      {stat && (
+        <span className="shrink-0 font-mono text-sm font-bold text-accent tabular-nums">{stat}</span>
+      )}
     </Link>
   )
 }
+
+type VendedorStats = { activeProductCount: number; weekSalesCents: number }
+type AdminStats = { revenueToday: number }
 
 export default function CuentaPage() {
   const router = useRouter()
   const { firebaseUser, role, name, pendingCount, loading, signOut } = useAuth()
   const [orders, setOrders] = useState<AccountOrder[]>([])
   const [ordersLoading, setOrdersLoading] = useState(true)
+  const [vendedorStats, setVendedorStats] = useState<VendedorStats | null>(null)
+  const [adminStats, setAdminStats] = useState<AdminStats | null>(null)
   const isStaff = role === 'admin' || role === 'vendedor'
 
   useEffect(() => {
     if (!loading && !firebaseUser) router.replace('/cuenta/iniciar-sesion')
   }, [loading, firebaseUser, router])
+
+  useEffect(() => {
+    // Just the couple of numbers this page shows — not the full dashboard,
+    // so a plain /cuenta visit stays a single cheap extra request.
+    if (!firebaseUser || !role) return
+    if (role !== 'vendedor' && role !== 'admin') return
+    let cancelled = false
+    const path = role === 'vendedor' ? '/api/account/stats' : '/api/admin/dashboard'
+    firebaseUser
+      .getIdToken()
+      .then((token) => fetch(path, { headers: { Authorization: `Bearer ${token}` } }))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return
+        if (role === 'vendedor') setVendedorStats(data)
+        else setAdminStats(data)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [firebaseUser, role])
 
   useEffect(() => {
     // Staff accounts don't have personal orders — skip the fetch entirely.
@@ -147,13 +179,23 @@ export default function CuentaPage() {
                 icon={CardIcon}
                 title="Resumen"
                 description="Ventas, pedidos por estatus y envío"
+                stat={adminStats ? formatPrice(adminStats.revenueToday) : undefined}
               />
             )}
             <QuickLinkCard
               href="/admin/pedidos"
               icon={TruckIcon}
-              title="Pedidos"
-              description="Actualiza estatus de envío y número de rastreo"
+              title={role === 'admin' ? 'Pedidos' : 'Tus ventas'}
+              description={
+                role === 'admin'
+                  ? 'Actualiza estatus de envío y número de rastreo'
+                  : 'Solo lectura — Movimax empaca y envía todo'
+              }
+              stat={
+                role === 'vendedor' && vendedorStats
+                  ? formatPrice(vendedorStats.weekSalesCents)
+                  : undefined
+              }
             />
             <QuickLinkCard
               href="/admin/productos"
@@ -162,7 +204,10 @@ export default function CuentaPage() {
               description={
                 role === 'admin'
                   ? 'Agrega, edita o borra productos del catálogo'
-                  : 'Crea y administra los productos de tu tienda'
+                  : 'Ve todo el catálogo; administra los tuyos'
+              }
+              stat={
+                role === 'vendedor' && vendedorStats ? `${vendedorStats.activeProductCount} activos` : undefined
               }
             />
             <button

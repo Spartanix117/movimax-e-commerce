@@ -16,6 +16,8 @@ type Product = {
   spec: string
   description: string
   imageUrl?: string
+  ownerId?: string
+  ownerName?: string | null
 }
 
 const emptyForm = { name: '', slug: '', categoryId: '', price: '', stock: '', spec: '', description: '', imageUrl: '' }
@@ -33,7 +35,7 @@ const inputClass =
 const labelClass = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500'
 
 export default function AdminProductosPage() {
-  const { ready, role, name, signOut, authFetch } = useAdminGuard()
+  const { ready, role, name, uid, signOut, authFetch } = useAdminGuard()
 
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
@@ -174,14 +176,15 @@ export default function AdminProductosPage() {
     <AdminShell name={name} signOut={signOut} role={role}>
       <div className="mx-auto max-w-5xl">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
-          {role === 'admin' ? 'Catálogo' : 'Tu tienda'}
+          Catálogo
         </span>
         <h1 className="mt-1.5 text-3xl font-extrabold text-zinc-900">
           {role === 'admin' ? 'Administrar productos' : 'Mis productos'}
         </h1>
         {role === 'vendedor' && (
           <p className="mt-1.5 text-sm text-zinc-500">
-            Solo ves y administras los productos que tú diste de alta.
+            Ves el catálogo completo de Movimax, pero solo puedes editar o borrar los productos que tú
+            diste de alta.
           </p>
         )}
 
@@ -281,7 +284,7 @@ export default function AdminProductosPage() {
         </form>
 
         <h2 className="mt-10 mb-4 text-xl font-bold text-zinc-900">
-          {role === 'admin' ? 'Productos' : 'Tus productos'} <span className="text-zinc-500">({products.length})</span>
+          Productos <span className="text-zinc-500">({products.length})</span>
         </h2>
 
         {loading ? (
@@ -296,30 +299,45 @@ export default function AdminProductosPage() {
                   <th>Categoría</th>
                   <th>Precio</th>
                   <th>Stock</th>
+                  {role === 'vendedor' && <th>Dueño</th>}
                   <th className="pr-5"></th>
                 </tr>
               </thead>
               <tbody>
-                {products.map((p) => (
-                  <tr key={p.id} className="border-b border-zinc-200 last:border-0 hover:bg-zinc-50">
-                    <td className="py-2.5 pl-5">
-                      {p.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- small admin-only thumbnail, not worth next/image's config here
-                        <img src={p.imageUrl} alt="" className="h-10 w-10 rounded-lg border border-zinc-200 object-cover" />
-                      ) : (
-                        <span className="block h-10 w-10 rounded-lg border border-zinc-200 bg-zinc-50" />
+                {products.map((p) => {
+                  const canEdit = role === 'admin' || p.ownerId === uid
+                  return (
+                    <tr key={p.id} className="border-b border-zinc-200 last:border-0 hover:bg-zinc-50">
+                      <td className="py-2.5 pl-5">
+                        {p.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- small admin-only thumbnail, not worth next/image's config here
+                          <img src={p.imageUrl} alt="" className="h-10 w-10 rounded-lg border border-zinc-200 object-cover" />
+                        ) : (
+                          <span className="block h-10 w-10 rounded-lg border border-zinc-200 bg-zinc-50" />
+                        )}
+                      </td>
+                      <td className="font-medium text-zinc-900">{p.name}</td>
+                      <td className="text-zinc-500">{categoryName(p.categoryId)}</td>
+                      <td className="font-mono text-zinc-900">${(p.priceCents / 100).toLocaleString('es-MX')}</td>
+                      <td className={p.stock > 0 ? 'text-emerald-600' : 'text-zinc-500'}>{p.stock}</td>
+                      {role === 'vendedor' && (
+                        <td className="text-zinc-500">
+                          {!p.ownerId ? 'Catálogo general' : p.ownerId === uid ? 'Tú' : p.ownerName || 'Otro vendedor'}
+                        </td>
                       )}
-                    </td>
-                    <td className="font-medium text-zinc-900">{p.name}</td>
-                    <td className="text-zinc-500">{categoryName(p.categoryId)}</td>
-                    <td className="font-mono text-zinc-900">${(p.priceCents / 100).toLocaleString('es-MX')}</td>
-                    <td className={p.stock > 0 ? 'text-emerald-600' : 'text-zinc-500'}>{p.stock}</td>
-                    <td className="space-x-4 py-2.5 pr-5 text-right">
-                      <button onClick={() => startEdit(p)} className="font-semibold text-zinc-900 hover:underline">Editar</button>
-                      <button onClick={() => handleDelete(p.id)} className="font-semibold text-red-600 hover:underline">Borrar</button>
-                    </td>
-                  </tr>
-                ))}
+                      <td className="space-x-4 py-2.5 pr-5 text-right">
+                        {canEdit ? (
+                          <>
+                            <button onClick={() => startEdit(p)} className="font-semibold text-zinc-900 hover:underline">Editar</button>
+                            <button onClick={() => handleDelete(p.id)} className="font-semibold text-red-600 hover:underline">Borrar</button>
+                          </>
+                        ) : (
+                          <span className="text-xs text-zinc-400">Solo lectura</span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
