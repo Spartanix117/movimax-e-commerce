@@ -112,19 +112,24 @@ El sitio tiene tres roles (`src/lib/types.ts`, tipo `UserRole`):
 
 - **cliente** — se registra solo desde `/cuenta/registro`. Puede ver su
   historial de pedidos en `/cuenta`.
-- **vendedor** — solo lo crea un admin (ver abajo). Entra a `/admin/pedidos`
-  con acceso completo (actualizar estatus de envío/rastreo de **cualquier**
-  pedido). En `/admin/productos` solo ve y administra **sus propios**
-  productos (los que él mismo dio de alta) — crear, editar, borrar y
-  subir foto, igual que un admin, pero acotado a su propia tienda dentro
-  del catálogo (campo `ownerId` en el producto, forzado del lado del
-  servidor — un vendedor no puede tocar productos de otro ni del catálogo
-  general).
+- **vendedor** — solo lo crea un admin (ver abajo). En `/admin/productos`
+  solo ve y administra **sus propios** productos (los que él mismo dio de
+  alta) — crear, editar, borrar y subir foto, igual que un admin, pero
+  acotado a su propia tienda dentro del catálogo (campo `ownerId` en el
+  producto, forzado del lado del servidor — un vendedor no puede tocar
+  productos de otro ni del catálogo general). En `/admin/pedidos` ve, de
+  solo lectura, cuáles de sus propios productos se vendieron y en qué
+  estatus de envío van — nunca los artículos de otro vendedor ni los datos
+  del cliente, y nunca puede editar el envío: Movimax empaca y envía todo
+  de forma centralizada, así que actualizar estatus/guía es exclusivo de
+  admin.
 - **admin** — acceso completo a todo el catálogo (el suyo y el de
-  cualquier vendedor) y a todos los pedidos, un **resumen de ventas**
-  en `/admin` (ventas de hoy/semana/mes/histórico, pedidos por estatus y
-  por estatus de envío — `/api/admin/dashboard`), y puede crear cuentas de
-  admin/vendedor/cliente vía `/api/admin/users`.
+  cualquier vendedor) y a todos los pedidos (incluyendo actualizar estatus
+  de envío/guía), un **resumen de ventas** en `/admin` (ventas de
+  hoy/semana/mes/histórico, pedidos por estatus y por estatus de envío —
+  `/api/admin/dashboard`), y gestiona cuentas en `/admin/usuarios` — crear
+  cuentas de admin/vendedor, cambiar el rol de cualquiera, y suspenderlas
+  (usa el flag `disabled` de Firebase Auth: invalida su sesión al instante).
 
 El rol se guarda como *custom claim* de Firebase Auth (firmado por
 Firebase — un cliente no puede falsificar su propio rol editando algo en
@@ -156,6 +161,23 @@ hace falta abrir las reglas de Storage para lectura pública: cada imagen se
 sirve con un token de descarga propio (el mismo mecanismo que usa
 `getDownloadURL()` del SDK de cliente), así que solo esa imagen es
 accesible, no todo el bucket.
+
+### Bloqueo de cuenta por intentos fallidos
+
+`/cuenta/iniciar-sesion` bloquea el correo que se esté intentando después
+de **5 intentos fallidos** (correo o contraseña incorrectos), por **15
+minutos** — `src/lib/login-throttle.ts`, colección `loginAttempts` en
+Firestore. Un intento correcto, o que el bloqueo expire, lo reinicia. Si la
+cuenta bloqueada es de **admin o vendedor**, además le llega un correo de
+alerta (Resend) avisando el bloqueo, igual que la alerta de inicio de
+sesión de arriba.
+
+Nota: el bloqueo es por correo, no por dispositivo/IP — es la forma
+estándar de proteger una cuenta contra adivinar su contraseña, pero tiene
+la misma contraparte de cualquier esquema así: alguien que conozca el
+correo puede bloquearlo a propósito fallándolo 5 veces. Firebase ya cubre
+por su cuenta el otro caso (muchos intentos contra muchos correos distintos
+desde el mismo origen).
 
 ## Pagos con Stripe (tarjeta + OXXO)
 

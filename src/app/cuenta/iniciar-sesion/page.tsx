@@ -24,10 +24,31 @@ export default function IniciarSesionPage() {
     e.preventDefault()
     setError('')
     setLoading(true)
+
+    // Checked before even trying Firebase — a locked-out email shouldn't
+    // get another real attempt against it until the cooldown passes.
+    const guardRes = await fetch('/api/auth/login-guard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    })
+    if (!guardRes.ok) {
+      const data = await guardRes.json().catch(() => null)
+      const minutes = Math.ceil((data?.retryAfterSeconds ?? 0) / 60)
+      setError(`Demasiados intentos fallidos. Intenta de nuevo en ${minutes} minuto${minutes === 1 ? '' : 's'}.`)
+      setLoading(false)
+      return
+    }
+
     try {
       const credential = await signInWithEmailAndPassword(getFirebaseAuth(), email, password)
-      // Fire-and-forget — a failed/slow email alert should never hold up or
-      // break getting the customer into their account.
+      // Fire-and-forget — neither of these should hold up or break getting
+      // the customer into their account.
+      fetch('/api/auth/login-success', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      }).catch(() => {})
       credential.user
         .getIdToken()
         .then((token) =>
@@ -39,7 +60,18 @@ export default function IniciarSesionPage() {
         .catch(() => {})
       router.push('/cuenta')
     } catch {
-      setError('Correo o contraseña incorrectos.')
+      const failRes = await fetch('/api/auth/login-fail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const failData = await failRes.json().catch(() => null)
+      if (failData?.locked) {
+        const minutes = Math.ceil((failData.retryAfterSeconds ?? 0) / 60)
+        setError(`Correo o contraseña incorrectos. Por seguridad, bloqueamos esta cuenta ${minutes} minutos.`)
+      } else {
+        setError('Correo o contraseña incorrectos.')
+      }
       setLoading(false)
     }
   }

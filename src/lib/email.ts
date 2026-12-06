@@ -72,6 +72,24 @@ export async function sendShippingEmail(
   await sendEmail(to, `Tu pedido de ${STORE_NAME} ya salió`, html);
 }
 
+export async function sendStaffLockoutAlertEmail(to: string, roleLabel: string, retryMinutes: number) {
+  const when = new Date().toLocaleString("es-MX", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "America/Mexico_City",
+  });
+  const html = wrapperHtml(
+    "Se bloqueó el acceso a tu cuenta",
+    `
+      <p>Tu cuenta de ${roleLabel} de ${STORE_NAME} se bloqueó temporalmente el ${when} (hora de Ciudad de
+      México) después de varios intentos fallidos de inicio de sesión.</p>
+      <p>Se desbloquea sola en ${retryMinutes} minutos. Si no fuiste tú, cambia tu contraseña en cuanto
+      puedas entrar de nuevo.</p>
+    `
+  );
+  await sendEmail(to, `Alerta de seguridad: tu cuenta de ${STORE_NAME} se bloqueó temporalmente`, html);
+}
+
 export async function sendStaffLoginAlertEmail(to: string, roleLabel: string) {
   const when = new Date().toLocaleString("es-MX", {
     dateStyle: "long",
