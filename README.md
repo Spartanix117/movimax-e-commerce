@@ -405,5 +405,24 @@ src/
    igual que se hizo con movilidad eléctrica (a `scripts/seed-firestore.ts`,
    o directo desde el panel `/admin/productos`) y se quita la bandera
    `comingSoon` de esa categoría.
-3. **Correos automáticos** — Stripe ya manda un recibo de pago, pero avisos
-   propios de Movimax (confirmación de envío, etc.) no están hechos.
+3. **Experiencia de cliente en `/cuenta`**: todavía es la más sencilla de
+   las tres — un botón de rastreo y el historial de pedidos, sin el nivel
+   de detalle que ya tienen vendedor/admin (stats en vivo, saludo
+   contextual). En proceso de ampliarse.
+4. **Rastreo con paquetería real (Estafeta)**: no existe una API pública
+   documentada de Estafeta — solo agregadores de terceros (TrackingMore,
+   AfterShip, EasyPost) o contactar directo a su equipo de IT/negocio.
+   `trackingCarrier`/`trackingNumber` hoy se capturan a mano en
+   `/admin/pedidos`.
+5. **Integración con Mercado Libre**: requiere registrar una aplicación de
+   desarrollador (App ID + Client Secret) en developers.mercadolibre.com.mx
+   con la cuenta de vendedor ya existente — trámite de Noé, no de código.
+   Una vez hecho, se puede construir la sincronización de catálogo/pedidos.
+6. **Amazon**: bloqueado — no hay cuenta de Seller Central ni aprobación de
+   Amazon para su API (SP-API). Abrir esa cuenta y conseguir la aprobación
+   es un trámite de Amazon (puede tardar semanas, pide documentos fiscales),
+   no algo que se resuelva con código.
+7. **Walmart**: igual, bloqueado — su marketplace en México es por
+   invitación/aprobación, no autoservicio.
+8. **Cuenta real de Stripe**: activación en pausa (ver sección de Stripe) —
+   necesaria para que los pagos con tarjeta/OXXO cobren dinero de verdad.
