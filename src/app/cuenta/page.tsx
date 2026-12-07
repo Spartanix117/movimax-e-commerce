@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { sendEmailVerification } from 'firebase/auth'
 import { useAuth } from '@/components/auth/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
@@ -84,11 +85,52 @@ export default function CuentaPage() {
   const [ordersLoading, setOrdersLoading] = useState(true)
   const [vendedorStats, setVendedorStats] = useState<VendedorStats | null>(null)
   const [adminStats, setAdminStats] = useState<AdminStats | null>(null)
+  const [emailVerified, setEmailVerified] = useState(true)
+  const [verifySending, setVerifySending] = useState(false)
+  const [verifySent, setVerifySent] = useState(false)
   const isStaff = role === 'admin' || role === 'vendedor'
 
   useEffect(() => {
     if (!loading && !firebaseUser) router.replace('/cuenta/iniciar-sesion')
   }, [loading, firebaseUser, router])
+
+  useEffect(() => {
+    // firebaseUser.emailVerified only reflects what was true when the
+    // session's token was last issued — reload() re-checks it against
+    // Firebase directly. Re-check on mount and whenever the tab regains
+    // focus, so coming back after clicking the email link (often in a new
+    // tab) clears the banner without needing a full logout/login.
+    if (!firebaseUser) return
+    let cancelled = false
+    async function refresh() {
+      try {
+        await firebaseUser!.reload()
+      } catch {
+        // Best-effort — worst case the banner stays until next sign-in.
+      }
+      if (!cancelled) setEmailVerified(firebaseUser!.emailVerified)
+    }
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => {
+      cancelled = true
+      window.removeEventListener('focus', refresh)
+    }
+  }, [firebaseUser])
+
+  async function handleResendVerification() {
+    if (!firebaseUser) return
+    setVerifySending(true)
+    try {
+      await sendEmailVerification(firebaseUser, { url: `${window.location.origin}/cuenta` })
+      setVerifySent(true)
+    } catch {
+      // Best-effort — most likely Firebase's own rate limit on resending
+      // too soon after the last one.
+    } finally {
+      setVerifySending(false)
+    }
+  }
 
   useEffect(() => {
     // Just the couple of numbers this page shows — not the full dashboard,
@@ -156,6 +198,23 @@ export default function CuentaPage() {
           <span className="mt-3 inline-block rounded-full bg-purple-soft px-3 py-1 text-xs font-semibold text-accent">
             {ROLE_LABEL[role]}
           </span>
+        )}
+
+        {!emailVerified && (
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="font-semibold">Verifica tu correo electrónico</p>
+            <p className="mt-0.5 text-amber-800">
+              Te mandamos un enlace a {firebaseUser.email}.{' '}
+              {verifySent && 'Te lo volvimos a mandar — revisa tu bandeja (y spam).'}
+            </p>
+            <button
+              onClick={handleResendVerification}
+              disabled={verifySending}
+              className="mt-2 text-sm font-semibold text-amber-900 underline underline-offset-2 disabled:opacity-50"
+            >
+              {verifySending ? 'Enviando...' : 'Reenviar correo'}
+            </button>
+          </div>
         )}
 
         {isStaff && typeof pendingCount === 'number' && (

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { signInWithEmailAndPassword } from 'firebase/auth'
+import { sendEmailVerification, signInWithEmailAndPassword } from 'firebase/auth'
 import { getFirebaseAuth } from '@/lib/firebase'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
@@ -40,7 +40,10 @@ export default function RegistroPage() {
     }
 
     try {
-      await signInWithEmailAndPassword(getFirebaseAuth(), email, password)
+      const credential = await signInWithEmailAndPassword(getFirebaseAuth(), email, password)
+      // Fire-and-forget — a slow/failed verification email should never
+      // hold up or break getting the customer into their new account.
+      sendEmailVerification(credential.user, { url: `${window.location.origin}/cuenta` }).catch(() => {})
       router.push('/cuenta')
     } catch {
       setError('Tu cuenta se creó, pero no se pudo iniciar sesión automáticamente. Intenta iniciar sesión.')

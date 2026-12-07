@@ -180,6 +180,22 @@ correo puede bloquearlo a propósito fallándolo 5 veces. Firebase ya cubre
 por su cuenta el otro caso (muchos intentos contra muchos correos distintos
 desde el mismo origen).
 
+### Verificación de correo al registrarse
+
+Al crear una cuenta en `/cuenta/registro`, Firebase manda automáticamente
+un correo de verificación (su propio sistema, `sendEmailVerification()` —
+no pasa por Resend) con un enlace que marca la cuenta como verificada. Si
+no se ha verificado, `/cuenta` muestra un aviso con botón para reenviarlo —
+se revisa solo al entrar a la página y cada vez que la pestaña recupera el
+foco (por si lo verificaron en otra pestaña), así que el aviso desaparece
+sin necesidad de cerrar e iniciar sesión de nuevo. No bloquea nada — un
+cliente sin verificar sigue pudiendo comprar y usar su cuenta normal,
+es solo un recordatorio.
+
+Para personalizar el remitente/texto de ese correo (por defecto trae la
+plantilla genérica de Firebase): Firebase Console → Authentication →
+Templates → "Verificación de dirección de correo electrónico".
+
 ## Pagos con Stripe (tarjeta + OXXO)
 
 El carrito paga de verdad, con **Stripe Checkout**: tarjeta y pago en
