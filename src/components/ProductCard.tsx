@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ProductWithCategory } from "@/lib/types";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { formatPrice } from "@/lib/format";
 import { BikeIcon, ScooterIcon } from "@/components/icons";
 
@@ -20,6 +21,7 @@ export function ProductCard({
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-line bg-paper-raised shadow-sm">
       <div className="relative flex aspect-[4/3] items-center justify-center border-b border-line bg-[radial-gradient(120%_140%_at_15%_0%,color-mix(in_srgb,var(--accent)_16%,transparent),transparent_60%)] bg-paper text-ink-muted">
+        <FavoriteButton productId={product.id} />
         {product.imageUrl ? (
           <Image
             src={product.imageUrl}

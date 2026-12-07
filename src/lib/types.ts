@@ -58,6 +58,20 @@ export type Order = {
     userId?: string
 }
 
+// Saved shipping address — lives at users/{uid}/addresses/{id}, so it's
+// always scoped by the owner's own uid and never reachable by anyone else.
+export type Address = {
+    id: string
+    label: string
+    fullName: string
+    phone: string
+    street: string
+    city: string
+    state: string
+    zip: string
+    isDefault: boolean
+}
+
 // "vendedor" manages only their own products (see Product.ownerId) and can
 // see which of those were sold, read-only — Movimax ships everything
 // centrally, so shipping/tracking and creating other accounts stay

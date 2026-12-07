@@ -110,8 +110,12 @@ sobreviviría ahí, pero variables de entorno sí.
 
 El sitio tiene tres roles (`src/lib/types.ts`, tipo `UserRole`):
 
-- **cliente** — se registra solo desde `/cuenta/registro`. Puede ver su
-  historial de pedidos en `/cuenta`.
+- **cliente** — se registra solo desde `/cuenta/registro`. En `/cuenta`
+  tiene: perfil editable (nombre/teléfono), direcciones guardadas (con una
+  marcada como predeterminada), favoritos (ícono de corazón en cualquier
+  tarjeta de producto del catálogo), productos recomendados (basado en la
+  categoría que más ha comprado, con reserva de "cualquier producto activo"
+  si todavía no tiene pedidos), y su historial de pedidos.
 - **vendedor** — solo lo crea un admin (ver abajo). En `/admin/productos`
   **ve el catálogo completo** (el de admin y el de cualquier otro
   vendedor — es un catálogo compartido, no silos separados), pero solo
@@ -405,10 +409,9 @@ src/
    igual que se hizo con movilidad eléctrica (a `scripts/seed-firestore.ts`,
    o directo desde el panel `/admin/productos`) y se quita la bandera
    `comingSoon` de esa categoría.
-3. **Experiencia de cliente en `/cuenta`**: todavía es la más sencilla de
-   las tres — un botón de rastreo y el historial de pedidos, sin el nivel
-   de detalle que ya tienen vendedor/admin (stats en vivo, saludo
-   contextual). En proceso de ampliarse.
+3. ~~Experiencia de cliente en `/cuenta` sigue genérica~~ — ya tiene perfil
+   editable, direcciones guardadas, favoritos y recomendados (ver sección
+   de arriba).
 4. **Rastreo con paquetería real (Estafeta)**: no existe una API pública
    documentada de Estafeta — solo agregadores de terceros (TrackingMore,
    AfterShip, EasyPost) o contactar directo a su equipo de IT/negocio.

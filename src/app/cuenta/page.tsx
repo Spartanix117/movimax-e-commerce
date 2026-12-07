@@ -7,9 +7,12 @@ import { sendEmailVerification } from 'firebase/auth'
 import { useAuth } from '@/components/auth/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { ProductGrid } from '@/components/ProductGrid'
+import { ProfileEditor } from '@/components/account/ProfileEditor'
+import { AddressManager } from '@/components/account/AddressManager'
 import { formatPrice } from '@/lib/format'
 import { BoxIcon, CardIcon, TruckIcon } from '@/components/icons'
-import type { FulfillmentStatus, UserRole } from '@/lib/types'
+import type { FulfillmentStatus, ProductWithCategory, UserRole } from '@/lib/types'
 
 const ROLE_LABEL: Record<UserRole, string> = {
   admin: 'Administrador',
@@ -88,6 +91,9 @@ export default function CuentaPage() {
   const [emailVerified, setEmailVerified] = useState(true)
   const [verifySending, setVerifySending] = useState(false)
   const [verifySent, setVerifySent] = useState(false)
+  const [favorites, setFavorites] = useState<ProductWithCategory[]>([])
+  const [recommendations, setRecommendations] = useState<ProductWithCategory[]>([])
+  const [discoveryLoading, setDiscoveryLoading] = useState(true)
   const isStaff = role === 'admin' || role === 'vendedor'
 
   useEffect(() => {
@@ -173,11 +179,38 @@ export default function CuentaPage() {
     }
   }, [firebaseUser, isStaff])
 
+  useEffect(() => {
+    // Staff accounts don't shop for themselves here — skip entirely.
+    if (!firebaseUser || isStaff) return
+    let cancelled = false
+    firebaseUser
+      .getIdToken()
+      .then((token) => {
+        const headers = { Authorization: `Bearer ${token}` }
+        return Promise.all([
+          fetch('/api/account/favorites', { headers }).then((r) => (r.ok ? r.json() : [])),
+          fetch('/api/account/recommendations', { headers }).then((r) => (r.ok ? r.json() : [])),
+        ])
+      })
+      .then(([favs, recs]) => {
+        if (cancelled) return
+        setFavorites(Array.isArray(favs) ? favs : [])
+        setRecommendations(Array.isArray(recs) ? recs : [])
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setDiscoveryLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [firebaseUser, isStaff])
+
   if (loading || !firebaseUser) {
     return (
       <>
         <Header />
-        <main className="mx-auto w-full max-w-md flex-1 px-5 py-14 sm:px-8">
+        <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
           <p className="text-ink-muted">Cargando...</p>
         </main>
         <Footer />
@@ -188,7 +221,7 @@ export default function CuentaPage() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-md flex-1 px-5 py-14 sm:px-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:px-8">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
           Mi cuenta
         </span>
@@ -199,6 +232,7 @@ export default function CuentaPage() {
             {ROLE_LABEL[role]}
           </span>
         )}
+        <ProfileEditor />
 
         {!emailVerified && (
           <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -292,6 +326,29 @@ export default function CuentaPage() {
                 Cerrar sesión
               </button>
             </div>
+
+            {!discoveryLoading && recommendations.length > 0 && (
+              <>
+                <h2 className="mt-10 mb-4 font-display text-xl font-bold">Recomendados para ti</h2>
+                <ProductGrid products={recommendations} />
+              </>
+            )}
+
+            <h2 className="mt-10 mb-4 font-display text-xl font-bold">
+              Favoritos {favorites.length > 0 && <span className="text-ink-muted">({favorites.length})</span>}
+            </h2>
+            {discoveryLoading ? (
+              <p className="text-sm text-ink-muted">Cargando...</p>
+            ) : favorites.length === 0 ? (
+              <p className="text-sm text-ink-muted">
+                Todavía no tienes favoritos — toca el corazón de un producto en el catálogo para guardarlo aquí.
+              </p>
+            ) : (
+              <ProductGrid products={favorites} />
+            )}
+
+            <h2 className="mt-10 mb-4 font-display text-xl font-bold">Direcciones guardadas</h2>
+            <AddressManager />
 
             <h2 className="mt-10 mb-4 font-display text-xl font-bold">Mis pedidos</h2>
             {ordersLoading ? (
