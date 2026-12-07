@@ -1,25 +1,37 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { formatPrice } from '@/lib/format'
+import { STORE_WHATSAPP } from '@/lib/constants'
+import { BoxIcon, CardIcon, CheckIcon, TruckIcon, WhatsAppIcon } from '@/components/icons'
 import type { FulfillmentStatus } from '@/lib/types'
+
+type TrackItem = { name: string; quantity: number; priceCents: number; imageUrl: string | null }
 
 type TrackResult = {
   id: string
   status: 'pending' | 'paid' | 'failed'
   totalCents: number
-  items: { name: string; quantity: number }[]
+  items: TrackItem[]
   fulfillmentStatus: FulfillmentStatus | null
   trackingCarrier: string | null
   trackingNumber: string | null
 }
 
-const STEPS: { key: FulfillmentStatus; label: string }[] = [
-  { key: 'preparando', label: 'Preparando' },
-  { key: 'enviado', label: 'Enviado' },
-  { key: 'entregado', label: 'Entregado' },
+// "Confirmado" isn't its own field in Firestore — markOrderPaid sets
+// fulfillmentStatus to "preparando" the instant status becomes "paid", so
+// payment confirmation and the start of preparing always happen together.
+// Showing it as its own, always-already-reached first step (rather than
+// folding it into "Preparando") is what gives the stepper the same look as
+// a big marketplace's: several stops already lit up, not just one.
+const STEPS: { key: string; label: string; icon: (props: { className?: string }) => React.JSX.Element }[] = [
+  { key: 'confirmado', label: 'Confirmado', icon: CardIcon },
+  { key: 'preparando', label: 'Preparando', icon: BoxIcon },
+  { key: 'enviado', label: 'Enviado', icon: TruckIcon },
+  { key: 'entregado', label: 'Entregado', icon: CheckIcon },
 ]
 
 export default function RastreoPage() {
@@ -48,7 +60,11 @@ export default function RastreoPage() {
     setResult(data)
   }
 
-  const activeStepIndex = result ? STEPS.findIndex((s) => s.key === result.fulfillmentStatus) : -1
+  // fulfillmentStatus is only ever "preparando"/"enviado"/"entregado" once
+  // status is "paid" (see markOrderPaid) — so this is always >= 1, meaning
+  // "Confirmado" always renders as already reached, same as the reference.
+  const fulfillmentIndex = ['preparando', 'enviado', 'entregado'].indexOf(result?.fulfillmentStatus ?? '')
+  const activeStepIndex = fulfillmentIndex >= 0 ? fulfillmentIndex + 1 : 0
 
   return (
     <>
@@ -91,18 +107,37 @@ export default function RastreoPage() {
               </p>
             ) : (
               <>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  {STEPS.map((step, i) => {
+                    const done = i <= activeStepIndex
+                    const isCurrent = i === activeStepIndex
+                    const Icon = step.icon
+                    return (
+                      <div key={step.key} className="contents">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition ${
+                            done ? 'bg-brand text-white' : 'bg-paper text-ink-muted'
+                          } ${isCurrent ? 'ring-4 ring-brand/20' : ''}`}
+                        >
+                          <Icon className="h-4.5 w-4.5" />
+                        </span>
+                        {i < STEPS.length - 1 && (
+                          <span className={`h-0.5 flex-1 ${i < activeStepIndex ? 'bg-brand' : 'bg-line'}`} />
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+                <div className="mt-1.5 flex">
                   {STEPS.map((step, i) => (
-                    <div key={step.key} className="flex flex-1 flex-col items-center text-center">
-                      <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
-                          i <= activeStepIndex ? 'bg-brand text-white' : 'bg-line text-ink-muted'
-                        }`}
-                      >
-                        {i + 1}
-                      </span>
-                      <span className="mt-1.5 text-xs font-semibold">{step.label}</span>
-                    </div>
+                    <span
+                      key={step.key}
+                      className={`flex-1 text-center text-[11px] font-semibold first:-ml-3 first:text-left last:-mr-3 last:text-right ${
+                        i <= activeStepIndex ? 'text-ink' : 'text-ink-muted'
+                      }`}
+                    >
+                      {step.label}
+                    </span>
                   ))}
                 </div>
 
@@ -115,16 +150,36 @@ export default function RastreoPage() {
               </>
             )}
 
-            <ul className="mt-5 flex flex-col gap-1 border-t border-line pt-4 text-sm text-ink-muted">
+            <div className="mt-5 flex flex-col gap-3 border-t border-line pt-4">
               {result.items.map((item, i) => (
-                <li key={i}>
-                  {item.quantity}× {item.name}
-                </li>
+                <div key={i} className="flex items-center gap-3">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-paper">
+                    {item.imageUrl ? (
+                      <Image src={item.imageUrl} alt={item.name} width={48} height={48} className="h-full w-full object-contain" />
+                    ) : (
+                      <BoxIcon className="h-5 w-5 text-ink-muted" />
+                    )}
+                  </span>
+                  <span className="flex-1 text-sm">
+                    <span className="block font-medium text-ink">{item.name}</span>
+                    <span className="block text-xs text-ink-muted">{item.quantity}× {formatPrice(item.priceCents)}</span>
+                  </span>
+                </div>
               ))}
-            </ul>
-            <p className="mt-3 font-mono text-lg font-bold text-accent tabular-nums">
+            </div>
+            <p className="mt-3 border-t border-line pt-3 font-mono text-lg font-bold text-accent tabular-nums">
               {formatPrice(result.totalCents)}
             </p>
+
+            <a
+              href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(`Hola, tengo una duda sobre mi pedido ${result.id}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-line px-5 py-3 text-sm font-semibold text-ink transition hover:border-ink-muted"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+              ¿Necesitas ayuda? Escríbenos por WhatsApp
+            </a>
           </div>
         )}
       </main>

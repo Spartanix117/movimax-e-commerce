@@ -26,16 +26,32 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "No encontramos ningún pedido con ese número." }, { status: 404 });
   }
 
+  const rawItems = Array.isArray(data.items)
+    ? (data.items as { productId?: string; name: string; priceCents: number; quantity: number }[])
+    : [];
+
+  // Best-effort product photo per line item — a deleted/renamed product just
+  // shows no thumbnail, never breaks the tracking page itself.
+  const items = await Promise.all(
+    rawItems.map(async (item) => {
+      let imageUrl: string | null = null;
+      if (item.productId) {
+        try {
+          const productDoc = await adminDb.collection("products").doc(item.productId).get();
+          imageUrl = (productDoc.data()?.imageUrl as string) || null;
+        } catch {
+          // Best-effort.
+        }
+      }
+      return { name: item.name, quantity: item.quantity, priceCents: item.priceCents, imageUrl };
+    })
+  );
+
   return NextResponse.json({
     id: order.id,
     status: data.status,
     totalCents: data.totalCents,
-    items: Array.isArray(data.items)
-      ? data.items.map((item: { name: string; quantity: number }) => ({
-          name: item.name,
-          quantity: item.quantity,
-        }))
-      : [],
+    items,
     fulfillmentStatus: data.fulfillmentStatus ?? null,
     trackingCarrier: data.trackingCarrier || null,
     trackingNumber: data.trackingNumber || null,
