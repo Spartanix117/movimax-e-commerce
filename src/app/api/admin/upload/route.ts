@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminBucket } from "@/lib/firebase-admin";
+import { put } from "@vercel/blob";
 import { requireRole } from "@/lib/auth-server";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -11,16 +11,20 @@ const EXTENSION_BY_MIME: Record<string, string> = {
   "image/webp": "webp",
 };
 
+// Product photos live in Vercel Blob, not Firebase Storage — Firebase Cloud
+// Storage now requires the paid Blaze plan to provision or keep a bucket
+// (see README), so this avoids a billing dependency just to show a product
+// photo. Firestore (products, orders, users) is unaffected either way.
 export async function POST(req: NextRequest) {
   // A vendedor needs this too, to add photos to their own products.
   const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
-  let bucket;
-  try {
-    bucket = getAdminBucket();
-  } catch (err) {
-    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return NextResponse.json(
+      { error: "Falta BLOB_READ_WRITE_TOKEN en .env — ver README (Fotos de producto)." },
+      { status: 500 }
+    );
   }
 
   let formData: FormData;
@@ -43,27 +47,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "La imagen no debe pesar más de 5 MB." }, { status: 400 });
   }
 
-  const objectPath = `productos/${randomUUID()}.${extension}`;
-  // Firebase Storage's default rules can require auth to read — a download
-  // token (the same mechanism the client SDK's getDownloadURL() relies on)
-  // grants public read on this one object regardless of those rules, so the
-  // catalog can show it without opening up the whole bucket or depending on
-  // bucket-level ACLs (which uniform bucket-level access would reject).
-  const downloadToken = randomUUID();
-
   try {
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await bucket.file(objectPath).save(buffer, {
+    const blob = await put(`productos/${randomUUID()}.${extension}`, file, {
+      access: "public",
       contentType: file.type,
-      metadata: { metadata: { firebaseStorageDownloadTokens: downloadToken } },
     });
+    return NextResponse.json({ url: blob.url });
   } catch {
-    return NextResponse.json({ error: "No se pudo subir la imagen a Firebase Storage." }, { status: 500 });
+    return NextResponse.json({ error: "No se pudo subir la imagen a Vercel Blob." }, { status: 500 });
   }
-
-  const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(
-    objectPath
-  )}?alt=media&token=${downloadToken}`;
-
-  return NextResponse.json({ url });
 }

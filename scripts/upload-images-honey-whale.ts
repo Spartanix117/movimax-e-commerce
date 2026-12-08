@@ -1,21 +1,21 @@
 // Corre esto con: npm run upload:imagenes
 //
-// Sube las fotos en scripts/assets/honeywhale/<slug>.png a Firebase Storage
-// y guarda la URL resultante en el campo imageUrl del producto con ese
-// mismo slug. Usa el mismo mecanismo de token de descarga que
-// /api/admin/upload (no necesita reglas de Storage públicas), y update()
-// en vez de set/merge — si el slug no existe truena en vez de crear un
-// producto a medias.
+// Sube las fotos en scripts/assets/honeywhale/<slug>.png a Vercel Blob (ver
+// README — Firebase Storage ya no sirve en el plan gratuito) y guarda la URL
+// resultante en el campo imageUrl del producto con ese mismo slug. Usa
+// allowOverwrite para poder volver a correrlo sobre un slug ya subido antes
+// (misma ruta de archivo cada vez, en vez de una al azar), y update() en vez
+// de set/merge — si el slug no existe truena en vez de crear un producto a
+// medias.
 //
 // Este archivo se va reescribiendo con cada tanda de fotos nueva, igual
 // que update-specs-honey-whale.ts — es seguro volver a correrlo.
-import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { getAdminDb, getAdminBucket } from "../src/lib/firebase-admin";
+import { put } from "@vercel/blob";
+import { getAdminDb } from "../src/lib/firebase-admin";
 
 const adminDb = getAdminDb();
-const bucket = getAdminBucket();
 
 const ASSETS_DIR = path.join(__dirname, "assets", "honeywhale");
 
@@ -117,17 +117,13 @@ async function main() {
   for (const row of rows) {
     const filePath = path.join(ASSETS_DIR, row.file);
     const buffer = readFileSync(filePath);
-    const objectPath = `productos/${row.slug}.png`;
-    const downloadToken = randomUUID();
 
-    await bucket.file(objectPath).save(buffer, {
+    const blob = await put(`productos/${row.slug}.png`, buffer, {
+      access: "public",
       contentType: "image/png",
-      metadata: { metadata: { firebaseStorageDownloadTokens: downloadToken } },
+      allowOverwrite: true,
     });
-
-    const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(
-      objectPath
-    )}?alt=media&token=${downloadToken}`;
+    const url = blob.url;
 
     try {
       await adminDb.collection("products").doc(row.slug).update({ imageUrl: url });

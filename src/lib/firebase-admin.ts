@@ -1,6 +1,5 @@
 import { initializeApp, getApps, getApp, cert, type App, type ServiceAccount } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
 import { getAuth, type Auth } from "firebase-admin/auth";
 
 let cached: Firestore | null = null;
@@ -77,14 +76,7 @@ function getAdminApp(): App {
   if (cachedApp) return cachedApp;
 
   const serviceAccount = loadServiceAccount();
-  cachedApp = getApps().length
-    ? getApp()
-    : initializeApp({
-        credential: cert(serviceAccount),
-        // Needed so getAdminBucket() below can resolve the default bucket
-        // without every caller having to pass its name explicitly.
-        storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-      });
+  cachedApp = getApps().length ? getApp() : initializeApp({ credential: cert(serviceAccount) });
   return cachedApp;
 }
 
@@ -100,13 +92,4 @@ export function getAdminAuth(): Auth {
 
   cachedAuth = getAuth(getAdminApp());
   return cachedAuth;
-}
-
-export function getAdminBucket() {
-  if (!process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) {
-    throw new Error(
-      "Falta NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET en .env — revisa la consola de Firebase > Storage."
-    );
-  }
-  return getStorage(getAdminApp()).bucket();
 }

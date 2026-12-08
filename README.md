@@ -157,15 +157,34 @@ cuentas (te mandan a `/cuenta/iniciar-sesion` si no tienes el rol correcto)
 — ya no hay una clave compartida.
 
 **Fotos de producto**: en el formulario de `/admin/productos` hay un campo
-para subir una imagen (JPG/PNG/WEBP, máx. 5 MB) — se sube a Firebase Storage
+para subir una imagen (JPG/PNG/WEBP, máx. 5 MB) — se sube a **Vercel Blob**
 desde `/api/admin/upload` y la URL se guarda en el campo `imageUrl` del
-producto. Requiere que el proyecto de Firebase tenga **Storage** habilitado
-(consola de Firebase > Storage > Comenzar) y que `.env` tenga
-`NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` (ver sección de Firebase arriba). No
-hace falta abrir las reglas de Storage para lectura pública: cada imagen se
-sirve con un token de descarga propio (el mismo mecanismo que usa
-`getDownloadURL()` del SDK de cliente), así que solo esa imagen es
-accesible, no todo el bucket.
+producto.
+
+> **Por qué Vercel Blob y no Firebase Storage.** Desde el 3 de febrero de
+> 2026, Firebase Cloud Storage requiere el plan de pago **Blaze** — un
+> proyecto en el plan gratuito **Spark** (como la mayoría al arrancar) ya no
+> puede crear ni usar su bucket. Firestore y Auth (todo lo demás de
+> Firebase que usa este proyecto) siguen funcionando normal en Spark; el
+> límite es solo sobre Storage. En vez de depender de ese plan de pago
+> para algo tan chico como mostrar fotos de producto, las imágenes se
+> suben a Vercel Blob, que tiene una capa gratuita (1 GB de
+> almacenamiento + 10 GB de transferencia al mes en el plan Hobby — de
+> sobra para un catálogo chico/mediano) y ya es la misma cuenta donde
+> corre el sitio.
+
+Para activarlo:
+1. En el dashboard de Vercel, dentro del proyecto: pestaña **Storage** →
+   **Create Database** → **Blob** → access **Public** (para que
+   `next/image` pueda cargar las fotos sin autenticación).
+2. Al crearlo, marca la opción de agregar `BLOB_READ_WRITE_TOKEN` como
+   variable de entorno del proyecto.
+3. Localmente: `vercel env pull` (o copia `BLOB_READ_WRITE_TOKEN` a mano
+   a tu `.env`) para poder subir fotos desde tu máquina en desarrollo.
+
+Si tenías productos con fotos subidas antes de este cambio (en Firebase
+Storage), esas URLs van a seguir rotas — hay que volver a subir la foto
+de cada uno desde `/admin/productos` para que quede en Vercel Blob.
 
 ### Bloqueo de cuenta por intentos fallidos
 

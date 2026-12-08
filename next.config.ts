@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+      },
+      // Kept for any product photo uploaded before the move to Vercel Blob
+      // (see README) — not used for new uploads.
+      {
+        protocol: "https",
         hostname: "firebasestorage.googleapis.com",
         pathname: "/v0/b/**",
       },
