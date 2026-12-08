@@ -246,3 +246,43 @@ export function PlusIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function StoreIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M2 7.2V15h14V7.2" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M1.5 7.2 3 2.5h12l1.5 4.7" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path
+        d="M1.5 7.2a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
+      <path d="M7 15v-4h4v4" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ClockIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <circle cx="9" cy="9" r="7" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M9 5.3V9l2.8 1.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function AlertIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path
+        d="M9 2 16.5 15.2H1.5Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <path d="M9 7.2v3.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="9" cy="12.8" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}

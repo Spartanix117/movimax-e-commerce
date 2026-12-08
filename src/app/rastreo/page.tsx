@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { formatPrice } from '@/lib/format'
 import { STORE_WHATSAPP } from '@/lib/constants'
-import { BoxIcon, CardIcon, CheckIcon, TruckIcon, WhatsAppIcon } from '@/components/icons'
+import { AlertIcon, BoxIcon, CardIcon, CheckIcon, TruckIcon, WhatsAppIcon } from '@/components/icons'
 import type { FulfillmentStatus } from '@/lib/types'
 
 type TrackItem = { name: string; quantity: number; priceCents: number; imageUrl: string | null }
@@ -35,29 +36,78 @@ const STEPS: { key: string; label: string; icon: (props: { className?: string })
 ]
 
 export default function RastreoPage() {
-  const [orderId, setOrderId] = useState('')
+  return (
+    <Suspense fallback={<RastreoFallback />}>
+      <RastreoInner />
+    </Suspense>
+  )
+}
+
+function RastreoFallback() {
+  return (
+    <>
+      <Header />
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 py-14 sm:px-8" />
+      <Footer />
+    </>
+  )
+}
+
+function RastreoInner() {
+  const searchParams = useSearchParams()
+  const prefilledId = searchParams.get('id') ?? ''
+  const [orderId, setOrderId] = useState(prefilledId)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<TrackResult | null>(null)
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    const trimmed = orderId.trim()
+  async function runSearch(id: string) {
+    const trimmed = id.trim()
     if (!trimmed) return
 
     setLoading(true)
     setError('')
     setResult(null)
 
-    const res = await fetch(`/api/orders/${encodeURIComponent(trimmed)}/track`)
-    const data = await res.json()
-    setLoading(false)
-
-    if (!res.ok) {
-      setError(data?.error || 'No se pudo buscar tu pedido. Intenta de nuevo.')
+    let res: Response
+    try {
+      res = await fetch(`/api/orders/${encodeURIComponent(trimmed)}/track`)
+    } catch {
+      // fetch() only throws for a network-level failure (offline, DNS) —
+      // an unreachable-server response still resolves normally below.
+      setLoading(false)
+      setError('No pudimos conectar con el servidor. Revisa tu conexión a internet e intenta de nuevo.')
       return
     }
-    setResult(data)
+
+    let data: TrackResult | { error?: string }
+    try {
+      data = await res.json()
+    } catch {
+      setLoading(false)
+      setError('No pudimos leer la respuesta del servidor. Intenta de nuevo.')
+      return
+    }
+
+    setLoading(false)
+    if (!res.ok) {
+      setError(('error' in data && data.error) || 'No se pudo buscar tu pedido. Intenta de nuevo.')
+      return
+    }
+    setResult(data as TrackResult)
+  }
+
+  // Coming straight from the success page with ?id=, show the result right
+  // away instead of making the customer retype the order number they just saw.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (prefilledId.trim()) runSearch(prefilledId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    runSearch(orderId)
   }
 
   // fulfillmentStatus is only ever "preparando"/"enviado"/"entregado" once
@@ -94,7 +144,12 @@ export default function RastreoPage() {
           </button>
         </form>
 
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {error && (
+          <p className="mt-4 flex items-start gap-2 rounded-xl bg-error-soft px-4 py-3 text-sm text-error">
+            <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
+            {error}
+          </p>
+        )}
 
         {result && (
           <div className="mt-8 rounded-2xl border border-line bg-paper-raised p-6">

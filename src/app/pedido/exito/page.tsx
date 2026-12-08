@@ -5,6 +5,7 @@ import { formatPrice } from "@/lib/format";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { getStripe } from "@/lib/stripe";
 import { markOrderPaid } from "@/lib/orders";
+import { CheckIcon, ClockIcon, StoreIcon } from "@/components/icons";
 
 type Order = { totalCents: number; status: string; stripeCheckoutSessionId?: string };
 
@@ -76,11 +77,17 @@ export default async function PedidoExitoPage({
       <Header />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-5 py-16 text-center sm:px-8">
         <span
-          className={`flex h-14 w-14 items-center justify-center rounded-full ${
+          className={`flex h-16 w-16 items-center justify-center rounded-full ${
             isPendingOxxo || isPendingCard ? "bg-purple-soft text-accent" : "bg-success-soft text-success"
           }`}
         >
-          <span className="text-2xl">{isPendingOxxo ? "🏪" : isPendingCard ? "⏳" : "✓"}</span>
+          {isPendingOxxo ? (
+            <StoreIcon className="h-7 w-7" />
+          ) : isPendingCard ? (
+            <ClockIcon className="h-7 w-7" />
+          ) : (
+            <CheckIcon className="h-7 w-7" />
+          )}
         </span>
         <h1 className="mt-5 font-display text-3xl font-extrabold">
           {isPendingOxxo
@@ -112,12 +119,22 @@ export default async function PedidoExitoPage({
           </p>
         )}
 
-        <Link
-          href="/catalogo"
-          className="mt-8 rounded-xl bg-brand px-6 py-3.5 text-sm font-semibold text-white transition hover:brightness-110"
-        >
-          Seguir comprando
-        </Link>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {external_reference && (
+            <Link
+              href={`/rastreo?id=${encodeURIComponent(external_reference)}`}
+              className="rounded-xl border border-line px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-ink-muted"
+            >
+              Rastrear mi pedido
+            </Link>
+          )}
+          <Link
+            href="/catalogo"
+            className="rounded-xl bg-brand px-6 py-3.5 text-sm font-semibold text-white transition hover:brightness-110"
+          >
+            Seguir comprando
+          </Link>
+        </div>
       </main>
       <Footer />
     </>

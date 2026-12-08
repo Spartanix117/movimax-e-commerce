@@ -5,7 +5,17 @@ import { useCart } from "./CartContext";
 import { useAuth } from "@/components/auth/AuthContext";
 import { formatPrice } from "@/lib/format";
 import { STORE_WHATSAPP } from "@/lib/constants";
-import { CardIcon, CloseIcon, MinusIcon, PlusIcon, WhatsAppIcon } from "@/components/icons";
+import {
+  AlertIcon,
+  CardIcon,
+  CloseIcon,
+  MinusIcon,
+  PlusIcon,
+  WhatsAppIcon,
+} from "@/components/icons";
+
+const NETWORK_ERROR_MESSAGE =
+  "No pudimos conectar con el servidor. Revisa tu conexión a internet e intenta de nuevo.";
 
 function buildWhatsAppQuestionUrl(
   items: { name: string; priceCents: number; quantity: number }[],
@@ -40,14 +50,29 @@ export function CartDrawer() {
       if (firebaseUser) {
         headers["Authorization"] = `Bearer ${await firebaseUser.getIdToken()}`;
       }
-      const res = await fetch("/api/checkout/stripe", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-        }),
-      });
-      const data = await res.json();
+      let res: Response;
+      try {
+        res = await fetch("/api/checkout/stripe", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          }),
+        });
+      } catch {
+        // fetch() itself only throws for a network-level failure (offline,
+        // DNS, CORS) — a 4xx/5xx from the server resolves normally and is
+        // handled below, with the error message Stripe/our API gave us.
+        throw new Error(NETWORK_ERROR_MESSAGE);
+      }
+
+      let data: { url?: string; error?: string };
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error("No pudimos leer la respuesta del servidor. Intenta de nuevo.");
+      }
+
       if (!res.ok || !data.url) {
         throw new Error(data.error ?? "No se pudo iniciar el pago.");
       }
@@ -155,7 +180,12 @@ export function CartDrawer() {
             <CardIcon className="h-4 w-4" />
             {isRedirecting ? "Conectando con Stripe…" : "Pagar con tarjeta o en OXXO"}
           </button>
-          {error && <p className="mt-2 text-center text-xs text-red-600">{error}</p>}
+          {error && (
+            <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-error-soft px-3 py-2 text-left text-xs text-error">
+              <AlertIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {error}
+            </p>
+          )}
           <p className="mt-2 text-center text-xs text-ink-muted">
             Pago seguro con Stripe. Envío a todo México.
           </p>
