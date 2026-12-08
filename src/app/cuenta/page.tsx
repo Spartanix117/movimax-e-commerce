@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { sendEmailVerification } from 'firebase/auth'
 import { useAuth } from '@/components/auth/AuthContext'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
@@ -11,7 +10,7 @@ import { ProductGrid } from '@/components/ProductGrid'
 import { ProfileEditor } from '@/components/account/ProfileEditor'
 import { AddressManager } from '@/components/account/AddressManager'
 import { formatPrice } from '@/lib/format'
-import { BoxIcon, CardIcon, TruckIcon } from '@/components/icons'
+import { AlertIcon, BoxIcon, CardIcon, TruckIcon } from '@/components/icons'
 import type { FulfillmentStatus, ProductWithCategory, UserRole } from '@/lib/types'
 
 const ROLE_LABEL: Record<UserRole, string> = {
@@ -91,6 +90,7 @@ export default function CuentaPage() {
   const [emailVerified, setEmailVerified] = useState(true)
   const [verifySending, setVerifySending] = useState(false)
   const [verifySent, setVerifySent] = useState(false)
+  const [verifyError, setVerifyError] = useState('')
   const [favorites, setFavorites] = useState<ProductWithCategory[]>([])
   const [recommendations, setRecommendations] = useState<ProductWithCategory[]>([])
   const [discoveryLoading, setDiscoveryLoading] = useState(true)
@@ -127,12 +127,23 @@ export default function CuentaPage() {
   async function handleResendVerification() {
     if (!firebaseUser) return
     setVerifySending(true)
+    setVerifyError('')
+    setVerifySent(false)
     try {
-      await sendEmailVerification(firebaseUser, { url: `${window.location.origin}/cuenta` })
+      const token = await firebaseUser.getIdToken()
+      const res = await fetch('/api/account/resend-verification', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        throw new Error(data?.error || 'No se pudo mandar el correo de verificación.')
+      }
       setVerifySent(true)
-    } catch {
-      // Best-effort — most likely Firebase's own rate limit on resending
-      // too soon after the last one.
+    } catch (err) {
+      setVerifyError(
+        (err as Error).message || 'No pudimos conectar con el servidor. Revisa tu conexión a internet.'
+      )
     } finally {
       setVerifySending(false)
     }
@@ -248,6 +259,12 @@ export default function CuentaPage() {
             >
               {verifySending ? 'Enviando...' : 'Reenviar correo'}
             </button>
+            {verifyError && (
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-error-soft px-3 py-2 text-xs text-error">
+                <AlertIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                {verifyError}
+              </p>
+            )}
           </div>
         )}
 

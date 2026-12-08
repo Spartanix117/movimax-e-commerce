@@ -90,6 +90,43 @@ export async function sendStaffLockoutAlertEmail(to: string, roleLabel: string, 
   await sendEmail(to, `Alerta de seguridad: tu cuenta de ${STORE_NAME} se bloqueó temporalmente`, html);
 }
 
+// Unlike every other send in this file, this one is NOT best-effort: it's
+// triggered directly by a customer clicking "Reenviar correo" (or right
+// after signup), so the caller needs to know whether it actually went out
+// to show real feedback — instead of the old Firebase-default-template
+// flow, which silently reported success even when a provider like Outlook/
+// Hotmail/live.com dropped the mail from Firebase's shared sending domain
+// with no bounce. Routing it through Resend (the same pipeline already
+// proven for order confirmations) uses our own sending domain instead.
+export async function sendVerificationEmailOrThrow(to: string, verificationUrl: string) {
+  const resend = getResend();
+  const html = wrapperHtml(
+    "Confirma tu correo",
+    `
+      <p>Gracias por crear tu cuenta en ${STORE_NAME}. Confirma que este correo es tuyo para activar
+      todas las notificaciones de tus pedidos:</p>
+      <p>
+        <a href="${verificationUrl}"
+           style="display:inline-block;background:#6d28d9;color:#ffffff;padding:11px 22px;
+                  border-radius:10px;text-decoration:none;font-weight:bold;">
+          Verificar mi correo
+        </a>
+      </p>
+      <p style="font-size: 13px; color: #666;">
+        Si el botón no funciona, copia y pega este enlace en tu navegador:<br>
+        <span style="word-break: break-all;">${verificationUrl}</span>
+      </p>
+    `
+  );
+  const { error } = await resend.emails.send({
+    from: FROM,
+    to,
+    subject: `Verifica tu correo para ${STORE_NAME}`,
+    html,
+  });
+  if (error) throw new Error(error.message || "Resend rechazó el envío.");
+}
+
 export async function sendStaffLoginAlertEmail(to: string, roleLabel: string) {
   const when = new Date().toLocaleString("es-MX", {
     dateStyle: "long",

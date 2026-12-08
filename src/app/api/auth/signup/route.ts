@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
+import { sendAccountVerificationEmail } from "@/lib/email-verification";
+import { getRequestOrigin } from "@/lib/http";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -68,6 +70,14 @@ export async function POST(req: NextRequest) {
     await adminAuth.deleteUser(uid).catch(() => {});
     return NextResponse.json({ error: "No se pudo terminar de crear la cuenta. Intenta de nuevo." }, { status: 500 });
   }
+
+  // Fire-and-forget — a slow/failed verification email should never hold up
+  // or break creating the account. Sent via Resend (our own sending domain)
+  // instead of Firebase's default template, which providers like Outlook/
+  // Hotmail/live.com are prone to drop silently.
+  sendAccountVerificationEmail(adminAuth, email, `${getRequestOrigin(req)}/cuenta`).catch((err) => {
+    console.error(`No se pudo mandar el correo de verificación a ${email}:`, err);
+  });
 
   return NextResponse.json({ ok: true });
 }

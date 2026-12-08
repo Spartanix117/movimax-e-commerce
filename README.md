@@ -186,19 +186,34 @@ desde el mismo origen).
 
 ### Verificación de correo al registrarse
 
-Al crear una cuenta en `/cuenta/registro`, Firebase manda automáticamente
-un correo de verificación (su propio sistema, `sendEmailVerification()` —
-no pasa por Resend) con un enlace que marca la cuenta como verificada. Si
-no se ha verificado, `/cuenta` muestra un aviso con botón para reenviarlo —
-se revisa solo al entrar a la página y cada vez que la pestaña recupera el
-foco (por si lo verificaron en otra pestaña), así que el aviso desaparece
-sin necesidad de cerrar e iniciar sesión de nuevo. No bloquea nada — un
-cliente sin verificar sigue pudiendo comprar y usar su cuenta normal,
-es solo un recordatorio.
+Al crear una cuenta en `/cuenta/registro`, el servidor genera el enlace de
+verificación con el Admin SDK (`generateEmailVerificationLink`) y lo manda
+por **Resend** — el mismo sistema que ya manda la confirmación de pedido y
+las alertas de bloqueo — en vez del envío automático de Firebase
+(`sendEmailVerification()` del lado del cliente, que se quitó). El enlace en
+sí sigue siendo 100% de Firebase (lo abre su propio flujo de verificación);
+lo único que cambió es quién manda el correo.
 
-Para personalizar el remitente/texto de ese correo (por defecto trae la
-plantilla genérica de Firebase): Firebase Console → Authentication →
-Templates → "Verificación de dirección de correo electrónico".
+La razón del cambio: el envío por defecto de Firebase sale desde un dominio
+compartido (`noreply@<proyecto>.firebaseapp.com`) sin DKIM/SPF propios, y
+proveedores como Outlook/Hotmail/Live.com lo descartan en silencio con
+bastante frecuencia — Firebase reporta "enviado" igual, así que no hay forma
+de notar la falla desde el código. Pasarlo por Resend (el dominio que ya
+usamos para todo lo demás) es más confiable, y ahora si el envío falla de
+verdad (p. ej. falta `RESEND_API_KEY`, o Resend lo rechaza) el botón
+"Reenviar correo" en `/cuenta` sí lo muestra en vez de fallar en silencio.
+
+Si no se ha verificado, `/cuenta` muestra un aviso con botón para
+reenviarlo — se revisa solo al entrar a la página y cada vez que la pestaña
+recupera el foco (por si lo verificaron en otra pestaña), así que el aviso
+desaparece sin necesidad de cerrar e iniciar sesión de nuevo. No bloquea
+nada — un cliente sin verificar sigue pudiendo comprar y usar su cuenta
+normal, es solo un recordatorio.
+
+Para personalizar el texto/diseño de ese correo: es la plantilla en
+`sendVerificationEmailOrThrow` (`src/lib/email.ts`), igual que las demás
+notificaciones de Resend — no la plantilla de Firebase Console (esa ya no
+se usa para este correo).
 
 ## Pagos con Stripe (tarjeta + OXXO)
 
