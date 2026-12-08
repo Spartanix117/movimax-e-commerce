@@ -296,10 +296,28 @@ solo no sale ese correo (se registra el error, nada más):
    y no en cada recarga de página — solo en el login real).
 
 Para activarlo: cuenta en [resend.com](https://resend.com), copia tu API
-key a `RESEND_API_KEY` en `.env`. El remitente por defecto
-(`onboarding@resend.dev`) funciona sin configurar nada más; para mandar
-desde tu propio dominio, verifícalo en Resend → Domains y cambia
-`RESEND_FROM_EMAIL`.
+key a `RESEND_API_KEY` en `.env`.
+
+> **Importante — `RESEND_FROM_EMAIL` no es opcional en la práctica.** Sin
+> esa variable, el remitente cae a `onboarding@resend.dev`, y Resend
+> **solo deja mandar con ese remitente al correo con el que te registraste
+> en Resend** — a cualquier otro destinatario (un cliente real) lo rechaza
+> con un 403:
+> *"You can only send testing emails to your own email address... To send
+> emails to other recipients, please verify a domain at resend.com/domains,
+> and change the `from` address to an email using this domain."*
+> (confirmado en la documentación oficial de Resend). Es decir: sin
+> dominio verificado, **ningún correo real le llega a un cliente** —
+> confirmación de pedido, envío, alerta de login o verificación de
+> cuenta —, aunque el código lo reporte como "mandado" (el fallo
+> queda solo en el log del servidor, nunca lo ve el cliente).
+>
+> Para arreglarlo: verifica un dominio propio en Resend → Domains (agrega
+> los registros DNS que te da, en tu proveedor de DNS — no hace falta que
+> ese dominio tenga nada más, solo sirve para mandar correo), y pon
+> `RESEND_FROM_EMAIL="Movimax <algo@tudominio.com>"` en `.env`. Mientras
+> tanto, para seguir probando sin dominio, solo funciona mandar al correo
+> con el que te registraste en Resend.
 
 > **Nota:** el proyecto empezó usando Mercado Pago, pero su sandbox
 > rechazaba todo pago de prueba con "una de las partes... es de prueba" sin
