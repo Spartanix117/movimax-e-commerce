@@ -27,6 +27,11 @@ type CartContextValue = {
   isOpen: boolean;
   open: () => void;
   close: () => void;
+  // Flips true right after the cart is restored from localStorage — a
+  // consumer that needs to clear/replace the cart on mount (see
+  // ClearCartOnSuccess) must wait for this, or the restore (which runs in
+  // its own effect, after a child's) clobbers whatever it just set.
+  hydrated: boolean;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -111,6 +116,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         isOpen,
         open: () => setIsOpen(true),
         close: () => setIsOpen(false),
+        hydrated,
       }}
     >
       {children}

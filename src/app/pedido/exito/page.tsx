@@ -6,6 +6,7 @@ import { getAdminDb } from "@/lib/firebase-admin";
 import { getStripe } from "@/lib/stripe";
 import { markOrderPaid } from "@/lib/orders";
 import { CheckIcon, ClockIcon, StoreIcon } from "@/components/icons";
+import { ClearCartOnSuccess } from "@/components/cart/ClearCartOnSuccess";
 
 type Order = { totalCents: number; status: string; stripeCheckoutSessionId?: string };
 
@@ -74,6 +75,7 @@ export default async function PedidoExitoPage({
 
   return (
     <>
+      <ClearCartOnSuccess />
       <Header />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-5 py-16 text-center sm:px-8">
         <span
