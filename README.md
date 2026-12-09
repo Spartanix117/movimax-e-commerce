@@ -174,13 +174,24 @@ producto.
 > corre el sitio.
 
 Para activarlo:
-1. En el dashboard de Vercel, dentro del proyecto: pestaña **Storage** →
-   **Create Database** → **Blob** → access **Public** (para que
-   `next/image` pueda cargar las fotos sin autenticación).
-2. Al crearlo, marca la opción de agregar `BLOB_READ_WRITE_TOKEN` como
-   variable de entorno del proyecto.
-3. Localmente: `vercel env pull` (o copia `BLOB_READ_WRITE_TOKEN` a mano
-   a tu `.env`) para poder subir fotos desde tu máquina en desarrollo.
+1. En el dashboard de Vercel: **Storage** → **Create Database** → **Blob**
+   → access **Public** (para que `next/image` pueda cargar las fotos sin
+   autenticación).
+2. Conéctalo al proyecto (pestaña **Projects** del store → **Connect to
+   Project**), incluyendo el ambiente **Production**.
+
+Al conectarlo así, Vercel usa **OIDC** — credenciales automáticas y de
+corta duración que `@vercel/blob` resuelve solo, sin necesitar ninguna
+variable de entorno (`BLOB_READ_WRITE_TOKEN` NO hace falta cuando se
+despliega en Vercel). Esa variable solo es necesaria para correr algo
+contra el store **fuera** de Vercel — por ejemplo, el script
+`npm run upload:imagenes` desde tu propia computadora. Para eso: en el
+store → **Settings** → genera un **read-write token** y ponlo en tu
+`.env` local como `BLOB_READ_WRITE_TOKEN`.
+
+Si tenías productos con fotos subidas antes de este cambio (en Firebase
+Storage), esas URLs van a seguir rotas — hay que volver a subir la foto
+de cada uno desde `/admin/productos` para que quede en Vercel Blob.
 
 Si tenías productos con fotos subidas antes de este cambio (en Firebase
 Storage), esas URLs van a seguir rotas — hay que volver a subir la foto

@@ -20,13 +20,6 @@ export async function POST(req: NextRequest) {
   const auth = await requireRole(req, ["admin", "vendedor"]);
   if (auth instanceof NextResponse) return auth;
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json(
-      { error: "Falta BLOB_READ_WRITE_TOKEN en .env — ver README (Fotos de producto)." },
-      { status: 500 }
-    );
-  }
-
   let formData: FormData;
   try {
     formData = await req.formData();
@@ -53,7 +46,10 @@ export async function POST(req: NextRequest) {
       contentType: file.type,
     });
     return NextResponse.json({ url: blob.url });
-  } catch {
-    return NextResponse.json({ error: "No se pudo subir la imagen a Vercel Blob." }, { status: 500 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: `No se pudo subir la imagen a Vercel Blob: ${(err as Error).message}` },
+      { status: 500 }
+    );
   }
 }
