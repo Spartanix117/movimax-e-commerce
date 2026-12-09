@@ -41,7 +41,17 @@ export function Hero() {
           <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#C6B6E8]">
             Cobertura Movimax
           </span>
-          <BoltIcon className="my-5 h-[100px] w-[84px] drop-shadow-[0_10px_18px_rgba(0,0,0,0.3)]" />
+          <div className="my-5 flex items-center gap-3">
+            <BoltIcon className="h-[100px] w-[84px] shrink-0 drop-shadow-[0_10px_18px_rgba(0,0,0,0.3)]" />
+            <span className="text-2xl font-light text-white/40">—</span>
+            <Image
+              src="/brand/vip-point.png"
+              alt="VIP Point"
+              width={428}
+              height={419}
+              className="h-14 w-auto"
+            />
+          </div>
           <h2 className="font-display text-3xl font-bold leading-none">
             Movilidad eléctrica,
             <br />a tu alcance.
@@ -49,19 +59,6 @@ export function Hero() {
           <p className="mt-2 text-sm text-[#D2C4EC]">
             Patines y bicicletas listos para enviarse hoy.
           </p>
-          <div className="mt-5 flex items-center gap-2.5 border-t border-white/15 pt-4">
-            <span className="font-display text-base font-extrabold tracking-wide text-white">
-              MOVIMAX
-            </span>
-            <span className="text-base text-white/40">—</span>
-            <Image
-              src="/brand/vip-point.png"
-              alt="VIP Point"
-              width={428}
-              height={419}
-              className="h-5 w-auto"
-            />
-          </div>
         </div>
       </div>
     </section>
