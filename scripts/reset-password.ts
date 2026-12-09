@@ -12,6 +12,22 @@ const [, , email, password, role] = process.argv;
 
 const VALID_ROLES = ["admin", "vendedor", "cliente"];
 
+// Mirrors firebase-admin.ts's own credential-loading logic, just to surface
+// which Firebase project this script is actually talking to — the thing
+// that matters when diagnosing "works locally, not on the live site".
+function resolveProjectId(): string {
+  const base64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
+  if (base64) {
+    try {
+      const parsed = JSON.parse(Buffer.from(base64, "base64").toString("utf-8"));
+      return parsed.project_id || "(no se encontró project_id en el JSON decodificado)";
+    } catch {
+      return "(FIREBASE_SERVICE_ACCOUNT_BASE64 no se pudo decodificar)";
+    }
+  }
+  return process.env.FIREBASE_PROJECT_ID || "(no configurado)";
+}
+
 async function main() {
   if (!email || !password) {
     console.error("Uso: npm run reset:password -- correo@ejemplo.com nuevaContraseña [rol]");
@@ -31,7 +47,7 @@ async function main() {
 
   const userRecord = await adminAuth.getUserByEmail(normalizedEmail);
   console.log(`Cuenta encontrada: uid=${userRecord.uid}`);
-  console.log(`Proyecto de Firebase: ${process.env.FIREBASE_PROJECT_ID || "(ver .env)"}`);
+  console.log(`Proyecto de Firebase: ${resolveProjectId()}`);
   console.log(`Rol actual (custom claim): ${JSON.stringify(userRecord.customClaims)}`);
 
   await adminAuth.updateUser(userRecord.uid, { password });
