@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { BoltIcon, WhatsAppIcon } from "@/components/icons";
 import { STORE_TAGLINE, STORE_WHATSAPP } from "@/lib/constants";
@@ -48,6 +49,19 @@ export function Hero() {
           <p className="mt-2 text-sm text-[#D2C4EC]">
             Patines y bicicletas listos para enviarse hoy.
           </p>
+          <div className="mt-5 flex items-center gap-2.5 border-t border-white/15 pt-4">
+            <span className="font-display text-base font-extrabold tracking-wide text-white">
+              MOVIMAX
+            </span>
+            <span className="text-base text-white/40">—</span>
+            <Image
+              src="/brand/vip-point.png"
+              alt="VIP Point"
+              width={428}
+              height={419}
+              className="h-5 w-auto"
+            />
+          </div>
         </div>
       </div>
     </section>
