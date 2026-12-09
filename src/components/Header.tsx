@@ -24,7 +24,7 @@ export function Header() {
       className="brand-gradient sticky z-40 border-b border-white/10 backdrop-blur"
       style={{ top: "env(safe-area-inset-top, 0px)" }}
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-[90rem] px-5 sm:px-8">
         <div className="flex items-center justify-between gap-4 py-3.5">
           <Link href="/" className="flex items-center gap-2.5">
             <BoltIcon className="h-6 w-5 shrink-0" />

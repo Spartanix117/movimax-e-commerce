@@ -5,7 +5,7 @@ import { STORE_CITY, STORE_TAGLINE, STORE_WHATSAPP } from "@/lib/constants";
 export function Footer() {
   return (
     <footer id="contacto" className="brand-gradient text-[#EFE7FA]">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-5 py-11 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-[90rem] grid-cols-1 gap-8 px-5 py-11 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
           <Link href="/" className="flex items-center gap-2.5">
             <BoltIcon className="h-6 w-5 shrink-0" />
@@ -64,7 +64,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-4 text-xs text-[#C6B6E8] sm:px-8">
+      <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-4 text-xs text-[#C6B6E8] sm:px-8">
         <span>© {new Date().getFullYear()} Movimax. Todos los derechos reservados.</span>
         <div className="flex gap-2">
           {["IG", "FB", "TT"].map((label) => (

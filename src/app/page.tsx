@@ -39,7 +39,7 @@ export default async function Home() {
         <TrustStrip />
 
         <section id="catalogo" className="py-11 sm:py-13">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="mx-auto max-w-[90rem] px-5 sm:px-8">
             <div className="mb-6.5">
               <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
                 Explora por categoría
@@ -53,7 +53,7 @@ export default async function Home() {
         </section>
 
         <section id="ofertas" className="pb-11 pt-0 sm:pb-13">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="mx-auto max-w-[90rem] px-5 sm:px-8">
             <div className="mb-6.5 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">

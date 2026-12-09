@@ -6,7 +6,7 @@ import { STORE_TAGLINE, STORE_WHATSAPP } from "@/lib/constants";
 export function Hero() {
   return (
     <section className="border-b border-line py-11 sm:py-14">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="mx-auto grid max-w-[90rem] grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
           <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
             {STORE_TAGLINE}

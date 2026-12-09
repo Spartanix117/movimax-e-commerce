@@ -36,7 +36,7 @@ export default async function CatalogoPage({
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-9 sm:px-8">
+      <main className="mx-auto w-full max-w-[90rem] flex-1 px-5 py-9 sm:px-8">
         <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
           Movilidad eléctrica
         </span>

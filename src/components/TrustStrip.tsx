@@ -10,7 +10,7 @@ const ITEMS = [
 export function TrustStrip() {
   return (
     <div className="border-b border-line bg-paper-raised">
-      <div className="mx-auto flex max-w-6xl flex-wrap gap-x-8 gap-y-3 px-5 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-[90rem] flex-wrap gap-x-8 gap-y-3 px-5 py-4 sm:px-8">
         {ITEMS.map(({ icon: Icon, label, detail }) => (
           <div key={label} className="flex items-center gap-2.5 text-sm text-ink-muted">
             <Icon className="h-5 w-5 shrink-0 text-accent" />
