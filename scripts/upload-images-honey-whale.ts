@@ -108,6 +108,18 @@ const rows: { slug: string; file: string }[] = [
   { slug: "vehiculo-infantil-mz007b", file: "vehiculo-infantil-mz007b.png" },
   { slug: "vehiculo-infantil-mz008b", file: "vehiculo-infantil-mz008b.png" },
   { slug: "vehiculo-infantil-mz008c", file: "vehiculo-infantil-mz008c.png" },
+  // De la tanda de 36 productos sin foto (ver npm run list:sin-fotos) — de
+  // esos, solo estos dos aparecen realmente en este catálogo de Honey
+  // Whale (edición de 77 páginas); los otros 34 (F6S/K6/S3/S4 en
+  // bicicletas; F160/KC-COOL/U3S/U4S/U8S/V11/V15/V16/ST03 en motos;
+  // E9MAXS/E9T/F3/F4/F8/G2/H2D ULTRA/M5ELITE/T4B/T8B en patines; y los 10
+  // BDQ-*/MZ007A de infantiles) no aparecen en ninguna página — son de
+  // otro proveedor o de otra edición del catálogo, no de este PDF.
+  { slug: "patin-yl-07", file: "patin-yl-07.png" },
+  // Mismo modelo/foto que moto-bici-u1s (p. 40 del catálogo) — el único
+  // "U1S" que existe en este documento; moto-bicicleta-u1s es, en los
+  // datos, un producto aparte con el mismo nombre de modelo.
+  { slug: "moto-bicicleta-u1s", file: "moto-bicicleta-u1s.png" },
 ];
 
 async function main() {
