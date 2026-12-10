@@ -3,11 +3,12 @@ import type { ProductWithCategory } from "@/lib/types";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { formatPrice } from "@/lib/format";
-import { BikeIcon, ScooterIcon } from "@/components/icons";
+import { BikeIcon, ScooterIcon, SprayBottleIcon } from "@/components/icons";
 
 const MEDIA_ICONS: Record<string, (props: { className?: string }) => React.JSX.Element> = {
   "patines-electricos": ScooterIcon,
   "bicicletas-electricas": BikeIcon,
+  "lavado-en-seco": SprayBottleIcon,
 };
 
 export function ProductCard({

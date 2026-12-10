@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Category } from "@/lib/types";
-import { BikeIcon, DropletIcon, PhoneIcon, ScooterIcon } from "@/components/icons";
+import { BikeIcon, DropletIcon, PhoneIcon, ScooterIcon, SprayBottleIcon } from "@/components/icons";
 
 const ICONS: Record<string, (props: { className?: string }) => React.JSX.Element> = {
   "patines-electricos": ScooterIcon,
   "bicicletas-electricas": BikeIcon,
   celulares: PhoneIcon,
   impermeabilizantes: DropletIcon,
+  "lavado-en-seco": SprayBottleIcon,
 };
 
 export function CategoryGrid({ categories }: { categories: Category[] }) {

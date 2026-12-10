@@ -272,6 +272,19 @@ export function ClockIcon({ className }: IconProps) {
   );
 }
 
+export function SprayBottleIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <rect x="3.3" y="7.3" width="7" height="9.2" rx="1.4" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M6.9 7.3V5h2.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9.1 5h2a1 1 0 0 1 1 1v0.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M12.1 2.7l1.5 1.5-1.5 1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M14.3 4.6h1.3" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      <path d="M5.9 10.4h2.4" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function AlertIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">

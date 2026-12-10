@@ -15,6 +15,7 @@
     "remove:sin-fotos": "tsx --env-file-if-exists=.env scripts/remove-products-sin-foto.ts",
     "create:user": "tsx --env-file-if-exists=.env scripts/create-user.ts",
     "reset:password": "tsx --env-file-if-exists=.env scripts/reset-password.ts",
+    "add:luxdrywax": "tsx --env-file-if-exists=.env scripts/add-luxdrywax.ts",
     "fix:yl07": "tsx --env-file-if-exists=.env scripts/fix-yl07-categoria.ts",
     "fix:v-trimotos": "tsx --env-file-if-exists=.env scripts/fix-v-trimotos-categoria.ts"
   },
