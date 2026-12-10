@@ -9,6 +9,9 @@
 // nombre propio por color (todos se llaman igual) — se dan de alta como
 // 5 productos separados, uno por color, porque el catálogo solo admite
 // una foto por producto.
+//
+// Se vende por paquete de 2 piezas (no por pieza suelta) a $300 — el
+// stock de 5 es 5 paquetes (10 piezas físicas), no 5 piezas.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { put } from "@vercel/blob";
@@ -24,16 +27,18 @@ const category = { slug: "lavado-en-seco", name: "Lavado en seco" };
 const RETIRED_PRODUCT_SLUGS = ["luxdrywax-lujo-exterior"];
 
 const lujoExteriorDescription =
-  "Lavado y encerado en seco para exterior, sin necesidad de agua. Protege y conserva la pintura, fórmula biodegradable.";
+  "Lavado y encerado en seco para exterior, sin necesidad de agua. Protege y conserva la pintura, fórmula " +
+  "biodegradable. Paquete de 2 piezas de 1L.";
 
 const products = [
   {
     slug: "luxdrywax-elite-encerado",
     name: "LuxDryWax Élite en Encerado",
     description:
-      "Lavado y encerado en seco de uso intensivo, sin necesidad de agua. Brillo duradero y protección avanzada, fácil aplicación.",
-    spec: "Uso intensivo · 1L",
-    priceCents: 54900,
+      "Lavado y encerado en seco de uso intensivo, sin necesidad de agua. Brillo duradero y protección " +
+      "avanzada, fácil aplicación. Paquete de 2 piezas de 1L.",
+    spec: "Uso intensivo · Paquete de 2 · 1L c/u",
+    priceCents: 30000,
     stock: 5,
     categoryId: category.slug,
     imageFile: "elite-encerado.jpg",
@@ -42,8 +47,8 @@ const products = [
     slug: "luxdrywax-lujo-exterior-rojo",
     name: "LuxDryWax El Lujo Que Te Mereces",
     description: lujoExteriorDescription,
-    spec: "Uso exterior · Rojo · 1L",
-    priceCents: 54900,
+    spec: "Uso exterior · Rojo · Paquete de 2 · 1L c/u",
+    priceCents: 30000,
     stock: 5,
     categoryId: category.slug,
     imageFile: "lujo-exterior-rojo.jpg",
@@ -52,8 +57,8 @@ const products = [
     slug: "luxdrywax-lujo-exterior-rosa",
     name: "LuxDryWax El Lujo Que Te Mereces",
     description: lujoExteriorDescription,
-    spec: "Uso exterior · Rosa · 1L",
-    priceCents: 54900,
+    spec: "Uso exterior · Rosa · Paquete de 2 · 1L c/u",
+    priceCents: 30000,
     stock: 5,
     categoryId: category.slug,
     imageFile: "lujo-exterior-rosa.jpg",
@@ -62,8 +67,8 @@ const products = [
     slug: "luxdrywax-lujo-exterior-turquesa",
     name: "LuxDryWax El Lujo Que Te Mereces",
     description: lujoExteriorDescription,
-    spec: "Uso exterior · Turquesa · 1L",
-    priceCents: 54900,
+    spec: "Uso exterior · Turquesa · Paquete de 2 · 1L c/u",
+    priceCents: 30000,
     stock: 5,
     categoryId: category.slug,
     imageFile: "lujo-exterior-turquesa.jpg",
@@ -72,8 +77,8 @@ const products = [
     slug: "luxdrywax-lujo-exterior-crema",
     name: "LuxDryWax El Lujo Que Te Mereces",
     description: lujoExteriorDescription,
-    spec: "Uso exterior · Crema · 1L",
-    priceCents: 54900,
+    spec: "Uso exterior · Crema · Paquete de 2 · 1L c/u",
+    priceCents: 30000,
     stock: 5,
     categoryId: category.slug,
     imageFile: "lujo-exterior-crema.jpg",
@@ -82,8 +87,8 @@ const products = [
     slug: "luxdrywax-lujo-exterior-dorado",
     name: "LuxDryWax El Lujo Que Te Mereces",
     description: lujoExteriorDescription,
-    spec: "Uso exterior · Dorado · 1L",
-    priceCents: 54900,
+    spec: "Uso exterior · Dorado · Paquete de 2 · 1L c/u",
+    priceCents: 30000,
     stock: 5,
     categoryId: category.slug,
     imageFile: "lujo-exterior-dorado.jpg",
