@@ -44,7 +44,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
           <Link
             key={category.id}
             href={`/catalogo?categoria=${category.slug}`}
-            className="flex flex-col gap-3.5 rounded-2xl border border-line bg-paper-raised p-4.5 transition hover:-translate-y-0.5 hover:shadow-lg"
+            className="relative flex flex-col gap-3.5 overflow-hidden rounded-2xl border border-line bg-paper-raised p-4.5 transition before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:origin-left before:scale-x-0 before:bg-gradient-to-r before:from-brand before:to-gold before:transition-transform before:duration-300 before:content-[''] hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:before:scale-x-100"
           >
             {content}
           </Link>
