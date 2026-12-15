@@ -2,6 +2,23 @@ import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { sendOrderConfirmationEmail } from "@/lib/email";
 
+// The order's Firestore document id doubles as its customer-facing folio —
+// no separate field to keep in sync. A single counter document, incremented
+// inside a transaction, keeps folios short and sequential (MVX-000123)
+// instead of Firestore's long random auto-ids, which are unreadable on a
+// receipt or over the phone with a customer.
+export async function getNextOrderFolio(): Promise<string> {
+  const adminDb = getAdminDb();
+  const counterRef = adminDb.collection("counters").doc("orders");
+  const next = await adminDb.runTransaction(async (transaction) => {
+    const snap = await transaction.get(counterRef);
+    const value = ((snap.data()?.value as number | undefined) ?? 0) + 1;
+    transaction.set(counterRef, { value }, { merge: true });
+    return value;
+  });
+  return `MVX-${String(next).padStart(6, "0")}`;
+}
+
 // Marks the order paid exactly once even if the payment provider retries
 // the notification, so stock is decremented only for the first successful
 // update. Shared by the Mercado Pago and Stripe webhooks so both providers

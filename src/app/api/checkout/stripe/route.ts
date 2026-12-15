@@ -5,6 +5,7 @@ import { getStripe, describeStripeError } from "@/lib/stripe";
 import { resolveLineItems, type CheckoutRequestItem } from "@/lib/checkout";
 import { getRequestOrigin } from "@/lib/http";
 import { getAuthenticatedUser } from "@/lib/auth-server";
+import { getNextOrderFolio } from "@/lib/orders";
 
 export async function POST(req: NextRequest) {
   let stripe;
@@ -46,9 +47,16 @@ export async function POST(req: NextRequest) {
   // account so it shows up in their order history (/api/account/orders).
   const authedUser = await getAuthenticatedUser(req);
 
+  // The folio doubles as the order's document id — a short, sequential,
+  // human-readable number (MVX-000123) instead of Firestore's long random
+  // auto-id, since this is what ends up on the success page, the tracking
+  // page, the confirmation email and the admin panel.
+  const folio = await getNextOrderFolio();
+  const orderRef = adminDb.collection("orders").doc(folio);
+
   // Recorded as "pending" now — the webhook is what actually confirms
   // payment, especially for an OXXO ticket that can be paid days later.
-  const order = await adminDb.collection("orders").add({
+  await orderRef.set({
     status: "pending",
     provider: "stripe",
     totalCents,
@@ -84,8 +92,8 @@ export async function POST(req: NextRequest) {
       // Mercado Pago's back_urls carry external_reference automatically —
       // this mirrors that so /pedido/exito works for either provider
       // without branching on which one sent the customer there.
-      client_reference_id: order.id,
-      success_url: `${origin}/pedido/exito?external_reference=${order.id}`,
+      client_reference_id: orderRef.id,
+      success_url: `${origin}/pedido/exito?external_reference=${orderRef.id}`,
       cancel_url: `${origin}/pedido/cancelado`,
     });
 
@@ -93,7 +101,7 @@ export async function POST(req: NextRequest) {
       throw new Error("Stripe no devolvió una URL de pago.");
     }
 
-    await order.update({
+    await orderRef.update({
       stripeCheckoutSessionId: session.id,
     });
 
@@ -102,7 +110,7 @@ export async function POST(req: NextRequest) {
     // Nothing to charge for if Stripe rejected the request (invalid
     // credentials, malformed items, etc.) — don't leave an orphaned
     // "pending" order behind.
-    await order.delete().catch(() => {});
+    await orderRef.delete().catch(() => {});
     return NextResponse.json(
       { error: `Stripe rechazó la solicitud: ${describeStripeError(err)}` },
       { status: 502 }
