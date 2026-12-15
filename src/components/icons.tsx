@@ -285,6 +285,20 @@ export function SprayBottleIcon({ className }: IconProps) {
   );
 }
 
+export function CopyIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <rect x="6.8" y="6.8" width="9" height="9" rx="1.6" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M4.2 11.2h-.9a1.5 1.5 0 0 1-1.5-1.5V3.2a1.5 1.5 0 0 1 1.5-1.5h6.5a1.5 1.5 0 0 1 1.5 1.5v.9"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function AlertIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">

@@ -1,14 +1,22 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { formatPrice } from "@/lib/format";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { getStripe } from "@/lib/stripe";
 import { markOrderPaid } from "@/lib/orders";
-import { CheckIcon, ClockIcon, StoreIcon } from "@/components/icons";
+import { BoxIcon, CheckIcon, ClockIcon, StoreIcon } from "@/components/icons";
 import { ClearCartOnSuccess } from "@/components/cart/ClearCartOnSuccess";
+import { OrderFolioBadge } from "@/components/OrderFolioBadge";
 
-type Order = { totalCents: number; status: string; stripeCheckoutSessionId?: string };
+type OrderItem = { productId?: string; name: string; priceCents: number; quantity: number };
+type Order = {
+  totalCents: number;
+  status: string;
+  stripeCheckoutSessionId?: string;
+  items?: OrderItem[];
+};
 
 export default async function PedidoExitoPage({
   searchParams,
@@ -73,6 +81,26 @@ export default async function PedidoExitoPage({
     }
   }
 
+  // Best-effort product photo per line item, same join the tracking API
+  // does — a deleted/renamed product just shows no thumbnail, never breaks
+  // this page.
+  const items = order?.items
+    ? await Promise.all(
+        order.items.map(async (item) => {
+          let imageUrl: string | null = null;
+          if (item.productId) {
+            try {
+              const productDoc = await getAdminDb().collection("products").doc(item.productId).get();
+              imageUrl = (productDoc.data()?.imageUrl as string) || null;
+            } catch {
+              // Best-effort.
+            }
+          }
+          return { ...item, imageUrl };
+        })
+      )
+    : [];
+
   return (
     <>
       <ClearCartOnSuccess />
@@ -107,18 +135,54 @@ export default async function PedidoExitoPage({
         </p>
 
         {order && (
-          <p className="mt-6 font-mono text-2xl font-bold text-accent tabular-nums">
-            {formatPrice(order.totalCents)}
-          </p>
-        )}
+          <div className="mt-8 w-full max-w-md rounded-2xl border border-line bg-paper-raised p-6 text-left shadow-sm">
+            {items.length > 0 && (
+              <div className="flex flex-col gap-3">
+                {items.map((item, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-paper">
+                      {item.imageUrl ? (
+                        <Image
+                          src={item.imageUrl}
+                          alt={item.name}
+                          width={48}
+                          height={48}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <BoxIcon className="h-5 w-5 text-ink-muted" />
+                      )}
+                    </span>
+                    <span className="flex-1 text-sm">
+                      <span className="block font-medium text-ink">{item.name}</span>
+                      <span className="block text-xs text-ink-muted">
+                        {item.quantity}× {formatPrice(item.priceCents)}
+                      </span>
+                    </span>
+                    <span className="font-mono text-sm font-semibold text-ink tabular-nums">
+                      {formatPrice(item.priceCents * item.quantity)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
 
-        {external_reference && (
-          <p className="mt-3 text-sm text-ink-muted">
-            Número de pedido:{" "}
-            <span className="font-mono font-semibold text-ink">{external_reference}</span>
-            <br />
-            Guárdalo para rastrear tu pedido más adelante.
-          </p>
+            <div
+              className={`flex items-center justify-between ${items.length > 0 ? "mt-4 border-t border-dashed border-line pt-4" : ""}`}
+            >
+              <span className="text-sm font-semibold text-ink-muted">Total</span>
+              <span className="font-mono text-xl font-bold text-accent tabular-nums">
+                {formatPrice(order.totalCents)}
+              </span>
+            </div>
+
+            {external_reference && (
+              <div className="mt-4 border-t border-line pt-4">
+                <OrderFolioBadge folio={external_reference} />
+                <p className="mt-2 text-xs text-ink-muted">Guárdalo para rastrear tu pedido más adelante.</p>
+              </div>
+            )}
+          </div>
         )}
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
